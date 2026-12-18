@@ -3,12 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Abhi's command centre</title>
-<meta name="claude:search" content="A personal work command centre for a university faculty member, split into tabs: today's tasks and student events, semester planning, a class log, course curricula, certifications and a KRA scorecard with a pie chart and growth line. Looks like a modern dark-glass analytics dashboard in pink and purple with a sidebar, stat cards and gradient charts. Also called a faculty dashboard, KRA tracker, teaching planner or curriculum planner.">
+<title>Jugnu</title>
+<meta name="claude:search" content="Jugnu, a personal work command centre and firefly chatbot buddy for a university faculty member, split into tabs: today's tasks and student events, semester planning, a class log, course curricula, certifications and a KRA scorecard with a pie chart and growth line. Looks like a modern dark-glass analytics dashboard in pink and purple with a sidebar, stat cards and gradient charts. Also called a faculty dashboard, KRA tracker, teaching planner or curriculum planner.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#4c1d95">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Jugnu">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f6f0ff,#110720);--pan:light-dark(#ffffff,#1b0f2e);--ink:light-dark(#271043,#f5edff);--mut:light-dark(#76668f,#b9a7d3);--line:light-dark(#ebe0f8,#33204f);--band:#6d28d9;--acc:#ec4899;--acc2:#8b5cf6;--grad:linear-gradient(135deg,#ec4899,#8b5cf6);--ok:#10b981;--warn:#f59e0b;--g1:#ec4899;--g2:#8b5cf6;--g3:#22b8cf;--g4:#f59e0b;--glow:light-dark(0 10px 30px rgba(139,92,246,.10),0 10px 30px rgba(0,0,0,.35))}
+:root{color-scheme:light dark;--bg:light-dark(#f6f0ff,#110720);--pan:light-dark(rgba(255,255,255,.84),rgba(27,15,46,.8));--ink:light-dark(#271043,#f5edff);--mut:light-dark(#76668f,#b9a7d3);--line:light-dark(#ebe0f8,#33204f);--band:#6d28d9;--acc:#ec4899;--acc2:#8b5cf6;--grad:linear-gradient(135deg,#ec4899,#8b5cf6);--ok:#10b981;--warn:#f59e0b;--g1:#ec4899;--g2:#8b5cf6;--g3:#22b8cf;--g4:#f59e0b;--glow:light-dark(0 10px 30px rgba(139,92,246,.10),0 10px 30px rgba(0,0,0,.35))}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);background-image:radial-gradient(900px 500px at 85% -10%,color-mix(in srgb,#ec4899 14%,transparent),transparent 60%),radial-gradient(700px 500px at 20% 110%,color-mix(in srgb,#8b5cf6 14%,transparent),transparent 60%);background-attachment:fixed;color:var(--ink);font:16px/1.55 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
@@ -20,7 +28,7 @@ button.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--li
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 input,select,textarea{background:var(--pan);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;width:100%}
 .wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,3vw,28px)}
-.pan{background:var(--pan);border:1px solid var(--line);box-shadow:var(--glow);border-radius:20px;padding:clamp(16px,2.4vw,24px)}
+.pan{-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);background:var(--pan);border:1px solid var(--line);box-shadow:var(--glow);border-radius:20px;padding:clamp(16px,2.4vw,24px)}
 .mut{color:var(--mut);font-size:14px}
 .pill{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:99px;background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc)}
 .view{padding:24px 0 48px}.view[hidden]{display:none}
@@ -56,7 +64,7 @@ nav a{display:flex;align-items:center;gap:10px}
 .hd{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap}
 header h1{font-size:clamp(30px,4.6vw,48px);font-weight:800}
 header .sub{color:#e9d5ff;margin:6px 0 0;font-size:15px}
-.chips{display:flex;gap:22px;flex-wrap:wrap}
+.chips{display:flex;gap:22px;flex-wrap:wrap}@media(min-width:1000px){.chips{display:none!important}}
 .chips div b{display:block;font:800 clamp(26px,3.6vw,36px)/1 "Outfit"}
 .chips div span{color:#e9d5ff;font-size:13px}
 nav{display:flex;gap:4px;overflow-x:auto;margin-top:20px;scrollbar-width:none}
@@ -68,7 +76,7 @@ nav a:hover{color:#fff}nav a[aria-current=page]:hover{color:var(--ink)}
  <div class="wrap">
   <div class="hd">
    <div>
-    <div class="brand"><i>✦</i>Abhi OS</div>
+    <div class="brand"><i>✦</i>Jugnu</div>
     <h1 style="margin-top:14px">Command centre</h1>
     <p class="sub" id="today">Today</p>
    </div>
@@ -79,8 +87,9 @@ nav a:hover{color:#fff}nav a[aria-current=page]:hover{color:var(--ink)}
    </div>
   </div>
   <nav id="nav" aria-label="Sections">
-   <a href="#today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18M12 3v18"/></svg>Today</a><a href="#planning"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg>Planning</a><a href="#class-log"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>Class log</a><a href="#curriculum"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5zM4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>Curriculum</a><a href="#certifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM8.2 13.9 7 23l5-3 5 3-1.2-9.1"/></svg>Certifications</a><a href="#exams"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h5"/></svg>Exams</a><a href="#iic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>IIC</a><a href="#creator-club"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>Creator Club</a><a href="#creator-challenge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 6l-9.5 9.5-5-5L1 18M17 6h6v6"/></svg>Creator Challenge</a><a href="#research"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2zM22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>Research</a><a href="#kra"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.2 15.9A10 10 0 1 1 8 2.8M22 12A10 10 0 0 0 12 2v10z"/></svg>KRA</a>
+   <a href="#today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18M12 3v18"/></svg>Today</a><a href="#jugnu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a4 4 0 0 1 4 4v1a4 4 0 0 1-8 0V7a4 4 0 0 1 4-4zM8 7 4 4M16 7l4-3M12 12c4 0 6 3 6 6a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3c0-3 2-6 6-6z"/></svg>Jugnu chat</a><a href="#planning"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg>Planning</a><a href="#class-log"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>Class log</a><a href="#curriculum"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5zM4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>Curriculum</a><a href="#certifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM8.2 13.9 7 23l5-3 5 3-1.2-9.1"/></svg>Certifications</a><a href="#exams"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h5"/></svg>Exams</a><a href="#iic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>IIC</a><a href="#creator-club"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>Creator Club</a><a href="#creator-challenge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 6l-9.5 9.5-5-5L1 18M17 6h6v6"/></svg>Creator Challenge</a><a href="#research"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2zM22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>Research</a><a href="#kra"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.2 15.9A10 10 0 1 1 8 2.8M22 12A10 10 0 0 0 12 2v10z"/></svg>KRA</a>
   </nav>
+  <button class="jg-install" hidden>Install Jugnu app</button>
   <button id="signout" hidden onclick="this.textContent='Signing out…'">Sign out</button>
  </div>
 </header>
@@ -111,15 +120,84 @@ nav a:hover{color:#fff}nav a[aria-current=page]:hover{color:var(--ink)}
 #login h2{font-size:28px}
 #signout{background:none;box-shadow:none;color:#e9d5ff;font-weight:500;padding:0;min-height:36px;justify-content:flex-start}
 </style>
-<div id="login" hidden><form id="lform"><div class="brand" style="color:var(--ink)"><i style="color:#fff">✦</i>Abhi OS</div><h2>Sign in</h2><p class="mut">Your command centre, synced with Supabase. Only the owner's account can see this data.</p>
+<div id="login" hidden><form id="lform"><div class="brand" style="color:var(--ink)"><i style="color:#fff">✦</i>Jugnu</div><h2>Sign in</h2><p class="mut">Your command centre, synced with Supabase. Only the owner's account can see this data.</p>
 <label>Email<input id="lemail" type="email" autocomplete="username" required></label>
 <label>Password<input id="lpass" type="password" autocomplete="current-password" required minlength="8"></label>
 <button>Sign in</button><button type="button" class="ghost" id="lsignup">First time? Create account</button><p class="mut" id="lmsg"></p></form></div>
+<style>
+#bg3d{position:fixed;inset:0;width:100vw;height:100vh;z-index:-1;pointer-events:none}
+.jg-install{width:100%;margin-top:14px;background:rgba(255,255,255,.14)!important;box-shadow:none!important;border:1px solid rgba(255,255,255,.25)}
+.jg-wrap{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:20px;align-items:stretch}
+@media(max-width:900px){.jg-wrap{grid-template-columns:1fr}}
+.jg-stage{position:relative;display:grid;place-items:center;min-height:340px;border-radius:24px;overflow:hidden;background:radial-gradient(circle at 50% 60%,rgba(255,224,102,.22),transparent 55%),linear-gradient(160deg,#22093f,#4c1d95 60%,#9d174d);color:#fff;padding:20px}
+.jg-stage h2{color:#fff;text-align:center}
+#jg-hero{width:min(300px,70%);aspect-ratio:240/260;cursor:pointer}
+.jg-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%;margin-top:6px}
+.jg-stats div{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:8px;text-align:center}
+.jg-stats b{display:block;font:800 24px/1.1 "Outfit"}.jg-stats span{font-size:12px;color:#e9d5ff}
+.jg-lvl{width:100%;height:8px;border-radius:99px;background:rgba(255,255,255,.15);overflow:hidden;margin-top:10px}.jg-lvl i{display:block;height:100%;background:linear-gradient(90deg,#ffe066,#ec4899)}
+#jg-badges{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px}
+#jg-badges span{font-size:11px;padding:3px 8px;border-radius:99px;border:1px dashed rgba(255,255,255,.3);color:rgba(255,255,255,.45)}
+#jg-badges span.on{border-style:solid;border-color:#ffe066;color:#fff;background:rgba(255,224,102,.15)}
+.jg-chat{display:flex;flex-direction:column;min-height:560px;max-height:78vh;padding:0!important;overflow:hidden}
+.jg-head{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.jg-head b{font:800 18px "Outfit"}.jg-head small{color:var(--ok);font-weight:600}
+#jg-log{flex:1;overflow-y:auto;padding:16px 18px;display:flex;flex-direction:column;gap:10px;scroll-behavior:smooth}
+.jg-msg{max-width:86%;padding:10px 14px;border-radius:18px;line-height:1.45;animation:pop .25s ease-out}
+.jg-msg p{margin:0 0 6px}.jg-msg p:last-child{margin:0}
+.jg-msg.bot{align-self:flex-start;background:color-mix(in srgb,var(--acc2) 12%,var(--pan));border:1px solid var(--line);border-bottom-left-radius:6px}
+.jg-msg.me{align-self:flex-end;background:var(--grad);color:#fff;border-bottom-right-radius:6px}
+.jg-msg.typing{display:flex;gap:4px;padding:14px}.jg-msg.typing i{width:7px;height:7px;border-radius:50%;background:var(--acc2);animation:dot 1s infinite}
+.jg-msg.typing i:nth-child(2){animation-delay:.15s}.jg-msg.typing i:nth-child(3){animation-delay:.3s}
+@keyframes dot{0%,80%,100%{opacity:.3;transform:translateY(0)}40%{opacity:1;transform:translateY(-4px)}}
+@keyframes pop{from{opacity:0;transform:translateY(6px) scale(.98)}to{opacity:1;transform:none}}
+.jg-list{margin:4px 0;padding-left:18px}.jg-list li{margin:3px 0}.jg-list li small{display:block;color:var(--mut);font-size:12.5px}
+.jg-list.plain{list-style:none;padding:0}.jg-list.plain li{padding:2px 0}
+.jg-list .late{color:#e11d48}.jg-list .soon{color:var(--warn)}
+.jg-reward{background:linear-gradient(90deg,rgba(255,224,102,.25),rgba(236,72,153,.15));border-radius:10px;padding:6px 10px;font-weight:600}
+.jg-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.jg-chips button,.jg-quick button{min-height:36px;padding:0 12px;font-size:14px;background:var(--pan);color:var(--ink);border:1.5px solid color-mix(in srgb,var(--acc2) 40%,var(--line));box-shadow:none;border-radius:99px}
+.jg-quick{display:flex;gap:6px;overflow-x:auto;padding:8px 14px 0;scrollbar-width:none}.jg-quick button{flex:none}
+#jg-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:12px 14px 14px}
+#jg-form input{border-radius:99px;padding-inline:18px}
+#jg-form button{border-radius:99px}
+.jg-notif{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.jg-notif p{flex-basis:100%;margin:0;color:#e9d5ff;font-size:13px}
+.jg-notif button{min-height:40px}
+#jg-install-help{background:rgba(255,255,255,.1);border-radius:12px;padding:10px 12px;font-size:13px;margin-top:10px;color:#fff}
+/* character motion: stays in place, body moves */
+.jg-svg{overflow:visible;display:block}
+.jg-svg .jg-sway{transform-origin:0 40px;transform:rotate(var(--lean,0deg));transition:transform .4s ease-out}
+.jg-svg .jg-breathe{transform-origin:0 60px;animation:breathe 3.2s ease-in-out infinite}
+.jg-svg .jg-wing{transform-box:fill-box;transform-origin:center;animation:flap .18s ease-in-out infinite alternate}
+.jg-svg .jg-wing.l{transform-origin:right center}.jg-svg .jg-wing.r{transform-origin:left center}
+.jg-svg .jg-ant{transform-box:view-box;transform-origin:0 -52px;animation:ant 2.6s ease-in-out infinite}
+.jg-svg .jg-ant.r{animation-delay:-1.3s}
+.jg-svg .jg-halo{animation:glow 2.4s ease-in-out infinite;transform-origin:0 70px}
+.jg-svg .jg-brows{transition:opacity .2s}
+.jg-svg.talking .jg-mouth{animation:talk .16s ease-in-out infinite alternate;transform-origin:0 26px;transform-box:view-box}
+.jg-svg.shake .jg-breathe{animation:breathe 3.2s ease-in-out infinite,shake .35s ease-in-out 3}
+.jg-svg.bounce .jg-breathe{animation:breathe 3.2s ease-in-out infinite,hop .5s ease-in-out 2}
+@keyframes breathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.035,.97)}}
+@keyframes flap{from{transform:scaleY(1)}to{transform:scaleY(.55)}}
+@keyframes ant{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
+@keyframes glow{0%,100%{opacity:.7;transform:scale(.92)}50%{opacity:1;transform:scale(1.08)}}
+@keyframes talk{from{transform:scaleY(1)}to{transform:scaleY(1.45)}}
+@keyframes shake{0%,100%{translate:0 0}25%{translate:-4px 0}75%{translate:4px 0}}
+@keyframes hop{0%,100%{translate:0 0}50%{translate:0 -8px}}
+#jg-fab{position:fixed;right:18px;bottom:18px;z-index:9;width:76px;height:76px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(160deg,#4c1d95,#9d174d);box-shadow:0 10px 30px rgba(236,72,153,.45);text-decoration:none}
+#jg-fab span{position:absolute;top:-6px;right:-4px;min-width:22px;height:22px;border-radius:99px;background:#ffe066;color:#2e1065;font:800 12px/22px "Outfit";text-align:center;padding:0 5px}
+#jg-fab span:empty{display:none}
+body[data-view=jugnu] #jg-fab{display:none}
+@media(max-width:600px){#jg-fab{width:64px;height:64px;right:12px;bottom:12px}}
+@media(max-width:999px){header h1{font-size:24px!important;margin-top:8px!important}#today{display:none}.chips{gap:16px}.chips div b{font-size:22px!important}body[data-view=jugnu] .chips{display:none}header{padding-top:14px}}
+@media(max-width:900px){.jg-stage{min-height:0;padding:12px 14px}#jg-hero{width:140px}#jg-badges,.jg-stage h2,.jg-stage h2+p{display:none}.jg-stats b{font-size:20px}.jg-chat{min-height:72vh;max-height:none}.jg-notif{margin-top:8px}}
+</style>
 <main>
 <style>
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:20px}
 @media(max-width:900px){.kpis{grid-template-columns:1fr 1fr}}
-.kpi{position:relative;overflow:hidden;background:var(--pan);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:var(--glow)}
+.kpi{position:relative;overflow:hidden;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);background:var(--pan);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:var(--glow)}
 .kpi::after{content:"";position:absolute;right:-40px;top:-40px;width:100px;height:100px;border-radius:50%;background:var(--grad);opacity:.10}
 .kpi span{color:var(--mut);font-size:13px;font-weight:600}
 .kpi b{display:block;font:800 clamp(26px,3vw,34px)/1.1 "Outfit";margin:6px 0 4px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -489,7 +567,32 @@ nav a:hover{color:#fff}nav a[aria-current=page]:hover{color:var(--ink)}
   </div>
  </div>
 </div>
+
+<div class="view" id="v-jugnu" data-view="jugnu" hidden>
+ <div class="wrap jg-wrap">
+  <div class="jg-stage">
+   <div style="width:100%;display:grid;justify-items:center">
+    <h2>Jugnu</h2>
+    <p style="color:#e9d5ff;margin:4px 0 0;text-align:center">Your firefly buddy. Tap me.</p>
+    <div id="jg-hero"></div>
+    <div class="jg-stats"><div><b data-jg="points">0</b><span>points</span></div><div><b data-jg="streak">0</b><span>day streak</span></div><div><b data-jg="level">1</b><span>level</span></div></div>
+    <div class="jg-lvl" title="Progress to next level"><i id="jg-levelbar" style="width:0%"></i></div>
+    <div id="jg-badges"></div>
+    <div class="jg-notif"><button id="jg-notif">Turn on notifications</button><button class="ghost" id="jg-test" style="color:#fff;border-color:rgba(255,255,255,.35)">Send test</button><button class="jg-install" style="width:auto;margin:0">Install app</button><p id="jg-notif-msg">Get deadline reminders on your phone and Mac.</p></div>
+    <div id="jg-install-help" hidden><b>Install Jugnu</b><br>Android (Chrome): menu ⋮ → Install app.<br>Mac (Chrome or Edge): install icon in the address bar. Mac (Safari): File → Add to Dock.<br>iPhone (Safari): Share → Add to Home Screen.</div>
+   </div>
+  </div>
+  <div class="pan jg-chat">
+   <div class="jg-head"><div id="jg-fab-face" style="width:44px;height:44px"></div><div><b>Jugnu</b><br><small>● online · calls you Tubelight</small></div></div>
+   <div id="jg-log" aria-live="polite"></div>
+   <div class="jg-quick"><button type="button">Show today</button><button type="button">What's overdue?</button><button type="button">Upcoming deadlines</button><button type="button">My points</button><button type="button">Motivate me</button></div>
+   <form id="jg-form"><input id="jg-input" placeholder="Ask Jugnu, or say “add submit abstract by Friday”" aria-label="Message Jugnu" autocomplete="off"><button>Send</button></form>
+  </div>
+ </div>
+</div>
 </main>
+<a id="jg-fab" href="#jugnu" aria-label="Open Jugnu chat"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#ffe066" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><span id="jg-fab-n"></span></a>
+<canvas id="bg3d" aria-hidden="true"></canvas>
 
 <script>
 {
@@ -578,9 +681,9 @@ function save(col,id,val){if(db)track(db.doc(col+'/'+id).set(val))}
 function del(col,id){if(db)track(db.doc(col+'/'+id).delete())}
 
 // ---- routing
-const VIEWS=['today','planning','class-log','curriculum','certifications','exams','iic','creator-club','creator-challenge','research','kra'];
+const VIEWS=['today','jugnu','planning','class-log','curriculum','certifications','exams','iic','creator-club','creator-challenge','research','kra'];
 function route(){const h=location.hash.slice(1);const v=VIEWS.includes(h)?h:'today';
- document.querySelectorAll('.view').forEach(e=>e.hidden=e.dataset.view!==v);
+ document.querySelectorAll('.view').forEach(e=>e.hidden=e.dataset.view!==v);document.body.dataset.view=v;if(v==='jugnu'){const l=document.getElementById('jg-log');if(l&&!l.children.length)window.JUGNU?.greet();setTimeout(()=>document.getElementById('jg-input')?.focus({preventScroll:true}),50)}
  document.querySelectorAll('#nav a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
  if(v==='kra')drawGrowth()}
 addEventListener('hashchange',route);
@@ -601,7 +704,7 @@ function renderTasks(){
   el.innerHTML=l.length?`<p class="mut">${open} open · ${l.length-open} done</p>`+l.map(([id,t])=>taskRow(id,t,false)).join(''):'<p class="mut">No tasks yet.</p>'});
 }
 document.addEventListener('click',e=>{const row=e.target.closest('.tasklist .task');if(!row)return;const id=row.dataset.id;
- if(e.target.matches('input[type=checkbox]')){S.tasks[id]={...S.tasks[id],done:e.target.checked};save('tasks',id,S.tasks[id]);e.target.blur();renderTasks()}
+ if(e.target.matches('input[type=checkbox]')){setDone(id,e.target.checked);e.target.blur()}
  if(e.target.matches('.x')){delete S.tasks[id];del('tasks',id);e.target.blur();renderTasks()}
  if(e.target.matches('.nb')){row.classList.toggle('open');if(row.classList.contains('open'))row.querySelector('textarea').focus()}});
 document.addEventListener('change',e=>{if(!e.target.matches('.tasklist .tnote textarea'))return;const id=e.target.closest('.task').dataset.id;S.tasks[id]={...S.tasks[id],note:e.target.value.trim()};save('tasks',id,S.tasks[id]);e.target.blur();renderTasks()});
@@ -611,6 +714,8 @@ let pt;$('pad').addEventListener('input',()=>{clearTimeout(pt);pt=setTimeout(()=
 $('padtasks').addEventListener('click',()=>{clearTimeout(pt);const lines=$('pad').value.split('\n').map(l=>l.replace(/^\s*[-*•\d.)]+\s*/,'').trim()).filter(Boolean);if(!lines.length){$('padmsg').textContent='Write at least one line first.';return}
  lines.forEach(l=>{const m=l.match(/^(.*?)\s*@\s*(\d{4}-\d{2}-\d{2})$/);addTask(m?m[1]:l,m?m[2]:'','from notes')});
  $('pad').value='';save('settings','pad',{text:'',at:new Date().toISOString()});$('padmsg').textContent=lines.length+(lines.length>1?' tasks':' task')+' added above.'});
+function setDone(id,v){const t=S.tasks[id];if(!t)return;const was=!!t.done;S.tasks[id]={...t,done:v,doneAt:v?TODAY:''};save('tasks',id,S.tasks[id]);renderTasks();if(v&&!was)window.JUGNU?.onDone(id,t)}
+function removeTask(id){delete S.tasks[id];del('tasks',id);renderTasks()}
 function addTask(t,due,src,sec){const id='t'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);S.tasks[id]={t,due:due||'',done:false,src:src||'',created:TODAY,sec:sec||''};save('tasks',id,S.tasks[id]);renderTasks()}
 $('taskform').addEventListener('submit',e=>{e.preventDefault();const t=$('tasktext').value.trim();if(!t)return;addTask(t,$('taskdue').value);$('tasktext').value='';$('taskdue').value=''});
 
@@ -805,10 +910,13 @@ function applySettings(){$('start').value=S.set.start||'';$('perweek').value=S.s
 route();renderPlans();renderClub();renderViews();renderLogTabs();renderLog();renderCurTabs();renderCur();renderGate();applySettings();refreshAll();renderTasks();
 
 const SB_URL='https://tuhrpfwjiskcuenyapbn.supabase.co',SB_KEY='sb_publishable_S7dNqT4elc7vnvNqnrDi9Q_IU45R3hs',OWNER='abhi.jain@strideschool.ai';
-const COLS=['tasks','logs','certs','kra','snaps','weeknotes','settings','club','views'];
+const COLS=['tasks','logs','certs','kra','snaps','weeknotes','settings','club','views','stats'];
+window.APP={S,save,del,addTask,setDone,removeTask,kraState,renderTasks,invokeFn:null};
+function fabCount(){const n=Object.values(S.tasks).filter(t=>!t.done&&t.due&&t.due<=TODAY).length;const e=document.getElementById('jg-fab-n');if(e)e.textContent=n||''}
 function onCol(c,m){
  if(c==='settings'){if(m.main)S.set={...S.set,...m.main};if(m.pad&&document.activeElement!==$('pad'))$('pad').value=m.pad.text||''}else if(c==='weeknotes')S.notes=m;else S[c]=m;
- if(c==='tasks')renderTasks();else if(c==='club')renderClub();else if(c==='views'){renderViews();renderKPIs()}else if(c==='logs'){if(!document.activeElement?.closest?.('#log'))renderLog();refreshAll()}else if(c==='settings'){applySettings();renderGate();renderCur();refreshAll()}else if(c==='weeknotes')applySettings();else refreshAll()}
+ if(c==='stats'){window.JUGNU?.renderStats();return}
+ if(c==='tasks'){renderTasks();fabCount();window.JUGNU?.onData()}else if(c==='club')renderClub();else if(c==='views'){renderViews();renderKPIs()}else if(c==='logs'){if(!document.activeElement?.closest?.('#log'))renderLog();refreshAll()}else if(c==='settings'){applySettings();renderGate();renderCur();refreshAll()}else if(c==='weeknotes')applySettings();else refreshAll()}
 // Supabase adapter with the same doc/collection shape
 function sbDB(client,email){
  return{doc(path){const[c,id]=path.split('/');return{
@@ -820,7 +928,7 @@ function loadScript(src){return new Promise((ok,no)=>{const e=document.createEle
 async function startSupabase(){
  try{await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js')}catch{syncState(false,'Could not load Supabase');return}
  const client=window.supabase.createClient(SB_URL,SB_KEY);
- const go=async sess=>{$('login').hidden=true;db=sbDB(client,sess.user.email);syncState(true,'Loading…');
+ const go=async sess=>{$('login').hidden=true;db=sbDB(client,sess.user.email);window.APP.invokeFn=async(name,body)=>{const{data,error}=await client.functions.invoke(name,{body});if(error)throw error;return data};syncState(true,'Loading…');
   try{await sbLoad(client);syncState(true,'Synced with Supabase')}catch(e){syncState(false,'Could not load data')}
   addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!pendingW)sbLoad(client).catch(()=>{})})};
  const{data:{session}}=await client.auth.getSession();
@@ -847,5 +955,9 @@ const T=setTimeout(()=>{if(!loaded)syncState(false,'Still connecting…')},10000
 }
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('#tasktext,#taskdue,#pad,.tf input,#clubname,#clubhandle,#vval').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/canvas-confetti/1.9.3/confetti.browser.min.js"></script>
+<script src="jugnu.js"></script>
+<script>if(!window.claude&&'serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
 </body>
 </html>
