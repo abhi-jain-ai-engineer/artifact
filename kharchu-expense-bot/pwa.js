@@ -1,4 +1,6 @@
 {
+/* Make the hidden attribute always win over layout rules such as #auth{display:grid} */
+const st=document.createElement('style');st.textContent='[hidden]{display:none!important}';document.head.appendChild(st);
 const SITE='https://kharchu-expense-bot-abhi-jain.vercel.app';
 const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const installed=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
