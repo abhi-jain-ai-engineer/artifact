@@ -119,12 +119,14 @@ nav a:hover{color:#fff}nav a[aria-current=page]:hover{color:var(--ink)}
 #login[hidden]{display:none}
 #login form{width:min(420px,100%);background:var(--pan);border-radius:24px;padding:28px;display:grid;gap:12px;box-shadow:0 30px 80px rgba(0,0,0,.4)}
 #login h2{font-size:28px}
+#login .forgot{justify-self:end;margin-top:-6px;min-height:36px;padding:0 4px;background:none;box-shadow:none;color:#db2777;font-weight:700;text-decoration:underline;text-underline-offset:3px}
 #signout{background:none;box-shadow:none;color:#e9d5ff;font-weight:500;padding:0;min-height:36px;justify-content:flex-start}
 </style>
 <div id="login" hidden><form id="lform"><div class="brand" style="color:var(--ink)"><i style="color:#fff">✦</i>Jugnu</div><h2>Sign in</h2><p class="mut">Your command centre, synced with Supabase. Only the owner's account can see this data.</p>
 <label>Email<input id="lemail" type="email" autocomplete="username" required></label>
 <label>Password<input id="lpass" type="password" autocomplete="current-password" required minlength="8"></label>
-<button>Sign in</button><button type="button" class="ghost" id="lsignup">First time? Create account</button><button type="button" class="ghost" id="lforgot" style="border:0;min-height:36px">Forgot password?</button><p class="mut" id="lmsg"></p></form></div>
+<button type="button" id="lforgot" class="forgot">Forgot password?</button>
+<button>Sign in</button><button type="button" class="ghost" id="lsignup">First time? Create account</button><p class="mut" id="lmsg"></p></form></div>
 <style>
 #bg3d{position:fixed;inset:0;width:100vw;height:100vh;z-index:-1;pointer-events:none}
 .jg-install{width:100%;margin-top:14px;background:rgba(255,255,255,.14)!important;box-shadow:none!important;border:1px solid rgba(255,255,255,.25)}
@@ -964,6 +966,6 @@ const T=setTimeout(()=>{if(!loaded)syncState(false,'Still connecting…')},10000
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/canvas-confetti/1.9.3/confetti.browser.min.js"></script>
 <script src="jugnu.js"></script>
-<script>if(!window.claude&&'serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
+<script>if(!window.claude&&'serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').then(r=>{r.update();let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded&&!document.querySelector('#login:not([hidden]) input:focus')){reloaded=true;location.reload()}})}).catch(()=>{})</script>
 </body>
 </html>
