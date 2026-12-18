@@ -35,3 +35,18 @@ create policy "own profile" on public.exp_profiles for all using ((select auth.u
 create policy "own categories" on public.exp_categories for all using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
 create policy "own transactions" on public.exp_transactions for all using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
 create policy "own rewards" on public.exp_rewards for all using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
+
+-- Upcoming (planned) expenses and income
+create table if not exists public.exp_upcoming (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  kind text not null check (kind in ('expense','income')),
+  amount numeric not null check (amount > 0),
+  category text not null, note text, due_date date not null,
+  status text not null default 'pending' check (status in ('pending','done','cancelled')),
+  done_txn_id uuid references public.exp_transactions(id) on delete set null,
+  created_at timestamptz default now()
+);
+create index if not exists exp_upcoming_user_due on public.exp_upcoming(user_id, status, due_date);
+alter table public.exp_upcoming enable row level security;
+create policy "own upcoming" on public.exp_upcoming for all using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);

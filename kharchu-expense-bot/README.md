@@ -8,12 +8,13 @@ A chatbot expense keeper. A cute robot (its eyes and body follow your cursor) si
 - Email + password login (Supabase Auth); every user's data is private (row level security)
 - Setup chat: what the bot calls you, the robot's name, your own categories, starting balance, minimum-balance alert, savings reward goal
 - Chat parsing: "spent 450 on food at zomato", "got salary 60k", "saved 2000 in SIP", "paid 500 to Naman yesterday"; asks for anything missing
-- Tabs: Chat, Statement (filters, search, copy as CSV), Insights, Categories, Alerts & rewards (badges, confetti), Profile
+- Upcoming: planned expenses and income with due dates (chat "rent 15000 due on 1st jan" or the form), reminders when due within 3 days, projected balance with a minimum-balance warning, and a Done button that moves the item into the statement
+- Tabs: Chat, Upcoming, Statement (filters, search, copy as CSV), Insights, Categories, Alerts & rewards (badges, confetti), Profile
 - Installable PWA for Android and iPhone, offline app shell, WhatsApp share with a preview card
 
 ## Stack
 - Plain HTML/CSS/JS, Three.js r128 for the background, supabase-js v2
-- Supabase project `abhi-command-centre`, tables `exp_profiles`, `exp_categories`, `exp_transactions`, `exp_rewards` (see `supabase_schema.sql`)
+- Supabase project `abhi-command-centre`, tables `exp_profiles`, `exp_categories`, `exp_transactions`, `exp_rewards`, `exp_upcoming` (see `supabase_schema.sql`)
 - Vercel static site + edge functions `api/icon.js` (app icons) and `api/og.js` (WhatsApp/social preview image) using `@vercel/og`
 
 ## Files

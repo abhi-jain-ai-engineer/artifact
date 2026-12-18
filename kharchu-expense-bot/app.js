@@ -91,9 +91,12 @@ const Local={
  async signUp(email,pw){const u=ls.get('kh_users',{});email=email.toLowerCase();if(u[email])throw new Error('That email already has an account here. Log in instead.');u[email]={id:uid(),h:await sha(email+'|'+pw)};ls.set('kh_users',u);ls.set('kh_session',{id:u[email].id,email});return {user:{id:u[email].id,email}}},
  async signIn(email,pw){const u=ls.get('kh_users',{});email=email.toLowerCase();const r=u[email];if(!r||r.h!==await sha(email+'|'+pw))throw new Error('Email or password does not match.');ls.set('kh_session',{id:r.id,email});return {user:{id:r.id,email}}},
  async signOut(){localStorage.removeItem('kh_session')},
- d(){return ls.get('kh_data_'+this.u,{profile:null,cats:[],tx:[],rewards:[]})},
+ d(){const d=ls.get('kh_data_'+this.u,{profile:null,cats:[],tx:[],rewards:[]});d.up=d.up||[];return d},
  w(d){ls.set('kh_data_'+this.u,d)},
- async load(u){this.u=u.id;return this.d()},
+ async load(u){this.u=u.id;const d=this.d();d.up=d.up.filter(x=>x.status==='pending');return d},
+ async addUp(x){const d=this.d(),row={id:uid(),status:'pending',created_at:new Date().toISOString(),...x};d.up.push(row);this.w(d);return row},
+ async updUp(id,p){const d=this.d();d.up=d.up.map(x=>x.id===id?{...x,...p}:x);this.w(d)},
+ async delUp(id){const d=this.d();d.up=d.up.filter(x=>x.id!==id);this.w(d)},
  async saveProfile(p){const d=this.d();d.profile={...d.profile,...p};this.w(d);return d.profile},
  async addCat(c){const d=this.d(),row={id:uid(),...c};d.cats.push(row);this.w(d);return row},
  async delCat(id){const d=this.d();d.cats=d.cats.filter(c=>c.id!==id);this.w(d)},
@@ -110,8 +113,11 @@ const Cloud={
  async signIn(email,pw){const d=this.chk(await sb.auth.signInWithPassword({email,password:pw}));return {user:d.user}},
  async signOut(){await sb.auth.signOut()},
  async load(u){this.u=u.id;
-  const [p,c,t,r]=await Promise.all([sb.from('exp_profiles').select('*').eq('user_id',u.id).maybeSingle(),sb.from('exp_categories').select('*').order('created_at'),sb.from('exp_transactions').select('*').order('txn_date',{ascending:false}).order('created_at',{ascending:false}),sb.from('exp_rewards').select('*')]);
-  return {profile:this.chk(p),cats:this.chk(c),tx:this.chk(t),rewards:this.chk(r)}},
+  const [p,c,t,r,up]=await Promise.all([sb.from('exp_profiles').select('*').eq('user_id',u.id).maybeSingle(),sb.from('exp_categories').select('*').order('created_at'),sb.from('exp_transactions').select('*').order('txn_date',{ascending:false}).order('created_at',{ascending:false}),sb.from('exp_rewards').select('*'),sb.from('exp_upcoming').select('*').eq('status','pending').order('due_date')]);
+  return {profile:this.chk(p),cats:this.chk(c),tx:this.chk(t),rewards:this.chk(r),up:this.chk(up)}},
+ async addUp(x){return this.chk(await sb.from('exp_upcoming').insert({...x,user_id:this.u}).select().single())},
+ async updUp(id,p){this.chk(await sb.from('exp_upcoming').update(p).eq('id',id))},
+ async delUp(id){this.chk(await sb.from('exp_upcoming').delete().eq('id',id))},
  async saveProfile(p){return this.chk(await sb.from('exp_profiles').upsert({...p,user_id:this.u}).select().single())},
  async addCat(c){return this.chk(await sb.from('exp_categories').insert({...c,user_id:this.u}).select().single())},
  async delCat(id){this.chk(await sb.from('exp_categories').delete().eq('id',id))},
@@ -127,11 +133,15 @@ async function pickStore(){
 }
 
 /* ---------- state ---------- */
-let Store,S={user:null,profile:null,cats:[],tx:[],rewards:[]},tab='chat';
+let Store,S={user:null,profile:null,cats:[],tx:[],rewards:[],up:[]},tab='chat';
 const prof=()=>S.profile||{};
 const sum=(arr,k)=>arr.filter(t=>t.kind===k).reduce((a,t)=>a+Number(t.amount),0);
 const balance=()=>Number(prof().opening_balance||0)+sum(S.tx,'income')-sum(S.tx,'expense')-sum(S.tx,'saving');
 const savedTotal=()=>sum(S.tx,'saving');
+const upSum=k=>S.up.filter(x=>x.kind===k).reduce((a,x)=>a+Number(x.amount),0);
+const projected=()=>balance()+upSum('income')-upSum('expense');
+const daysTo=d=>Math.round((new Date(d+'T00:00')-new Date(today()+'T00:00'))/864e5);
+const dueLabel=d=>{const n=daysTo(d);return n<0?`${-n} day${n===-1?'':'s'} late`:n===0?'Today':n===1?'Tomorrow':`In ${n} days`};
 function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(e._t);e._t=setTimeout(()=>e.hidden=true,2600)}
 function confetti(){const c=['#4f7cff','#9b5cff','#ff7ad9','#7df0ff','#ffc65c'];for(let i=0;i<70;i++){const d=document.createElement('i');d.className='conf';d.style.left=Math.random()*100+'vw';d.style.background=c[i%5];d.style.animationDuration=1.6+Math.random()*1.8+'s';d.style.animationDelay=Math.random()*.4+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),4000)}}
 
@@ -155,12 +165,12 @@ async function enter(user){
  renderAll();
  $('#log').innerHTML='';
  if(!prof().onboarded)startOnboarding();
- else{say(`Welcome back, ${prof().user_nickname}! Tell me what you spent, earned or saved.`);quickChips()}
+ else{say(`Welcome back, ${prof().user_nickname}! Tell me what you spent, earned or saved.`).then(dueNudge);quickChips()}
  track(last.x,last.y);
 }
 
 /* ---------- tabs ---------- */
-const lines={chat:n=>`Talk to me, ${n}!`,statement:n=>`Here's every rupee, ${n}.`,insights:n=>`Let's see where it goes…`,cats:n=>`Your own categories!`,rewards:n=>`Goals & shiny badges!`,me:n=>`That's you, ${n}.`};
+const lines={chat:n=>`Talk to me, ${n}!`,statement:n=>`Here's every rupee, ${n}.`,insights:n=>`Let's see where it goes…`,cats:n=>`Your own categories!`,rewards:n=>`Goals & shiny badges!`,me:n=>`That's you, ${n}.`,upcoming:n=>`What's coming up, ${n}?`};
 function show(t){
  tab=t;for(const b of $$('nav button'))b.setAttribute('aria-selected',b.dataset.tab===t);
  for(const p of $$('[data-panel]'))p.hidden=p.dataset.panel!==t;
@@ -178,7 +188,7 @@ function say(text,extra=''){
  return new Promise(r=>setTimeout(()=>{t.innerHTML=esc(text)+extra;log.scrollTop=log.scrollHeight;r()},420))
 }
 function chips(list,fn){const c=$('#chips');c.innerHTML=list.map((x,i)=>`<button type="button" data-i="${i}">${esc(x)}</button>`).join('');for(const b of c.querySelectorAll('button'))b.onclick=()=>{const v=list[b.dataset.i];c.innerHTML='';fn?fn(v):handle(v)}}
-function quickChips(){chips(['Spent 250 on food','Got salary 50000','Saved 2000','Where do I spend most?','Balance'])}
+function quickChips(){chips(['Spent 250 on food','Got salary 50000','Saved 2000','Rent 15000 due on 1st','Upcoming','Balance'])}
 
 let onb=null,pend=null;
 const steps=[
@@ -237,15 +247,22 @@ async function handle(text){
  if(onb)return onbAnswer(text);
  const t=text.toLowerCase();
  if(pend){
+  const fresh=(pend.need==='amount'&&/[a-z]{3,}/i.test(t.replace(/\b(k|thousand|lakh|lac|rs|rupees?|inr)\b/g,'')))||(pend.need==='category'&&parseAmt(t)&&t.split(/\s+/).length>1)||(pend.need==='due'&&parseAmt(t)&&!parseDue(t).date);
+  if(fresh){pend=null;toast('Skipped the unfinished entry')}
+ }
+ if(pend){
   if(/^(cancel|no|stop|nevermind)/.test(t)){pend=null;await say('Okay, dropped it.');return quickChips()}
   if(pend.need==='amount'){const a=parseAmt(t);if(!a){await say('How much was it? Just the number.');return}pend.amount=a;return next()}
   if(pend.need==='category'){const c=S.cats.find(c=>c.name.toLowerCase()===t)||{name:text.trim()[0].toUpperCase()+text.trim().slice(1),fresh:true};pend.category=c.name;if(c.fresh&&!S.cats.some(x=>x.name.toLowerCase()===t)){S.cats.push(await Store.addCat({name:c.name,kind:pend.kind}));toast(`New category “${c.name}” added`)}return next()}
   if(pend.need==='note'){if(!/^skip$/.test(t))pend.note=text;return next()}
+  if(pend.need==='due'){const d=parseDue(t).date;if(!d){await say('When is it due? Try “tomorrow”, “in 5 days” or “on 1st jan”.');return}pend.due_date=d;return next()}
  }
  if(/^(help|hi|hello|hey)\b/.test(t)){await say(`Tell me any money moment, ${prof().user_nickname}:\n• “spent 450 on food at zomato”\n• “got salary 60k”\n• “saved 2000 in SIP”\n• “paid 500 to Naman yesterday”\nAsk me “balance”, “where do I spend most?”, “this month” or “undo”.`);return quickChips()}
  if(/balance|kitna|how much.*(left|have)/.test(t)){await say(`You have ${inr(balance())} right now.${balance()<prof().min_balance?` That's below your minimum of ${inr(prof().min_balance)} — careful!`:''}`);return quickChips()}
  if(/most|top|where.*spend|biggest/.test(t)){const g=groupMonth();if(!g.length){await say('No expenses this month yet!');return quickChips()}const tot=g.reduce((a,x)=>a+x[1],0);await say(`This month you spend most on ${g[0][0]}: ${inr(g[0][1])} (${Math.round(g[0][1]/tot*100)}% of spending).${g[1]?` Next is ${g[1][0]} at ${inr(g[1][1])}.`:''}`);return quickChips()}
  if(/this month|summary|report/.test(t)){const m=S.tx.filter(x=>monthKey(x.txn_date)===monthKey(today()));await say(`This month: earned ${inr(sum(m,'income'))}, spent ${inr(sum(m,'expense'))}, saved ${inr(sum(m,'saving'))}.`);return quickChips()}
+ if(/^(upcoming|what'?s (due|coming)|due|bills)\b/.test(t)){await listUpcoming();return quickChips()}
+ if(isUpcoming(t)){const u=parseUpcoming(text);pend={...u,up:true,need:null};return next()}
  if(/^undo/.test(t)){const l=[...S.tx].sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at)))[0];if(!l){await say('Nothing to undo.');return quickChips()}await Store.delTx(l.id);S.tx=S.tx.filter(x=>x.id!==l.id);renderAll();await say(`Removed ${inr(l.amount)} · ${l.category}.`);return quickChips()}
  const ai=await askAI(text);
  if(ai&&ai.intent==='chat'&&ai.reply){await say(ai.reply);return quickChips()}
@@ -260,10 +277,12 @@ async function handle(text){
 }
 async function next(){
  const p=pend,word={expense:'expense',income:'income',saving:'saving'}[p.kind];
- if(!p.amount){p.need='amount';await say(`Got it — a ${word}. How much was it?`);return chips(['100','500','1000','5000'])}
+ if(!p.amount){p.need='amount';await say(`Got it — ${p.kind==='expense'?'an':'a'} ${word}. How much was it?`);return chips(['100','500','1000','5000'])}
  if(!p.category){p.need='category';const pool=S.cats.filter(c=>c.kind===p.kind).map(c=>c.name);await say(`Which category is this ${word} of ${inr(p.amount)}?${pool.length?'':' Type a new one.'}`);return chips(pool.length?pool:[p.kind==='income'?'Income':p.kind==='saving'?'Saving':'Other'])}
  if(!p.note&&p.need!=='note'){p.need='note';await say(`And what was it for?`);return chips(['skip'])}
+ if(p.up&&!p.due_date){p.need='due';await say(`When is this ${word} due?`);return chips(['Tomorrow','In 7 days','On 1st'])}
  pend=null;
+ if(p.up)return saveUpcoming(p);
  let row;try{row=await Store.addTx({kind:p.kind,amount:p.amount,category:p.category,note:p.note||'',txn_date:p.txn_date})}catch(e){await say('Could not save: '+e.message);return}
  S.tx.unshift(row);renderAll();bot('hop','smile');
  const head={expense:'Noted that expense',income:'Yay, money in',saving:'Proud of you — saved'}[p.kind];
@@ -299,12 +318,83 @@ async function askAI(text){
 $('#chatForm').addEventListener('submit',e=>{e.preventDefault();const v=$('#say').value;$('#say').value='';handle(v)});
 $('#say').addEventListener('input',()=>bot(null,'talk'));
 
+/* ---------- upcoming ---------- */
+const MON=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+function parseDue(text){
+ const t=text.toLowerCase(),base=new Date(today()+'T00:00'),add=n=>{const d=new Date(base);d.setDate(d.getDate()+n);return d};
+ const rules=[
+  [/\bday after tomorrow\b|\bparso\b/,()=>add(2)],
+  [/\b(today|aaj)\b/,()=>add(0)],
+  [/\b(tomorrow|kal)\b/,()=>add(1)],
+  [/\bin\s+(\d+)\s*(day|days|week|weeks|month|months)\b/,m=>{const n=+m[1];if(/^w/.test(m[2]))return add(n*7);if(/^m/.test(m[2])){const d=new Date(base);d.setMonth(d.getMonth()+n);return d}return add(n)}],
+  [/\bnext week\b/,()=>add(7)],
+  [/\bnext month\b/,()=>{const d=new Date(base);d.setMonth(d.getMonth()+1);return d}],
+  [/\b(\d{4})-(\d{2})-(\d{2})\b/,m=>new Date(+m[1],m[2]-1,+m[3])],
+  [/\b(\d{1,2})[\/.](\d{1,2})(?:[\/.](\d{2,4}))?\b/,m=>{let y=m[3]?+m[3]:base.getFullYear();if(y<100)y+=2000;let d=new Date(y,m[2]-1,+m[1]);if(!m[3]&&d<base)d.setFullYear(y+1);return d}],
+  [/\b(?:on\s+)?(\d{1,2})(?:st|nd|rd|th)?\s+(?:of\s+)?(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b/,m=>{let d=new Date(base.getFullYear(),MON.indexOf(m[2]),+m[1]);if(d<base)d.setFullYear(d.getFullYear()+1);return d}],
+  [/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+(\d{1,2})(?:st|nd|rd|th)?\b/,m=>{let d=new Date(base.getFullYear(),MON.indexOf(m[1]),+m[2]);if(d<base)d.setFullYear(d.getFullYear()+1);return d}],
+  [/\bon\s+(\d{1,2})(?:st|nd|rd|th)?\b|\b(\d{1,2})(?:st|nd|rd|th)\b/,m=>{const n=+(m[1]||m[2]);let d=new Date(base.getFullYear(),base.getMonth(),n);if(d<base)d.setMonth(d.getMonth()+1);return d}]
+ ];
+ for(const [re,fn] of rules){const m=t.match(re);if(m){const d=fn(m);if(d&&!isNaN(d))return {date:today(d),rest:text.slice(0,m.index)+' '+text.slice(m.index+m[0].length)}}}
+ return {date:null,rest:text};
+}
+function isUpcoming(t){
+ if(/\b(saved|spent|paid|bought|got|received)\b/.test(t)&&!/\b(upcoming|due|will|have to|need to|going to|expect)/.test(t))return false;
+ if(/\b(upcoming|due|will (pay|get|receive|spend|give)|have to (pay|give)|need to (pay|give)|going to (pay|get|spend|receive)|expect(ed|ing)?|to be paid|to receive|plan(ned)? to (pay|spend)|bill (is )?due|next (week|month)|tomorrow|day after tomorrow|in \d+ (days?|weeks?|months?)|dena hai|milega|milenge|aayega)\b/.test(t))return true;
+ if(/\b(spent|paid|bought|got|received|saved|gave|diye|diya|kiya|kharcha|ordered|invested)\b/.test(t))return false;
+ const d=parseDue(t).date;return !!(d&&d>today());
+}
+function parseUpcoming(text){
+ const t=text.toLowerCase(),{date,rest}=parseDue(text);
+ const kind=/\b(get|receive|received|salary|income|credited|earn|refund|bonus|stipend|milega|milenge|aayega|payment from|client)\b/.test(t)?'income':'expense';
+ const amount=parseAmt(rest.replace(/\b\d{1,2}(st|nd|rd|th)\b/gi,''));
+ const note=rest.replace(/(₹|rs\.?|inr)\s*/ig,'').replace(/\d[\d,]*(\.\d+)?\s*(k\b|thousand|lakh|lac)?/ig,'').replace(/\b(i|will|have|has|to|need|going|upcoming|due|is|on|for|at|from|in|the|a|an|pay|paid|get|receive|spend|give|expect(ed|ing)?|bill|of|rupees?|dena|hai|milega|milenge|aayega|plan(ned)?)\b/ig,' ').replace(/\s+/g,' ').trim();
+ return {kind,amount,category:guessCat(text,kind),note,due_date:date&&date>=today()?date:null};
+}
+async function saveUpcoming(p){
+ let row;try{row=await Store.addUp({kind:p.kind,amount:p.amount,category:p.category,note:p.note||'',due_date:p.due_date})}catch(e){await say('Could not save: '+e.message);return}
+ S.up.push(row);S.up.sort((a,b)=>a.due_date.localeCompare(b.due_date));renderAll();bot('hop','smile');
+ await say(`Got it, I'll keep an eye on this upcoming ${p.kind}.`,`<div class="receipt"><span>Type</span><b class="k-${p.kind}">upcoming ${p.kind}</b><span>Amount</span><b>${inr(p.amount)}</b><span>Category</span><b>${esc(p.category)}</b><span>For</span><b>${esc(p.note||'—')}</b><span>Due</span><b>${esc(p.due_date)} · ${dueLabel(p.due_date)}</b><span>Projected</span><b>${inr(projected())}</b></div>`);
+ const pr=prof();if(pr.min_balance&&projected()<pr.min_balance){bot(null,'worry');await say(`Heads up: after your upcoming items your balance would be ${inr(projected())}, below your minimum of ${inr(pr.min_balance)}.`)}
+ quickChips();
+}
+async function listUpcoming(){
+ if(!S.up.length){await say('Nothing upcoming. Tell me things like “rent 15000 due on 1st” or “will get salary 50000 on 31st”.');return}
+ const lines=S.up.slice(0,8).map(x=>`• ${dueLabel(x.due_date)}: ${x.kind==='income'?'+':'−'}${inr(x.amount)} ${x.category}${x.note?' ('+x.note+')':''}`).join('\n');
+ await say(`Here's what's coming up:\n${lines}\n\nUpcoming expenses ${inr(upSum('expense'))}, upcoming income ${inr(upSum('income'))}. Projected balance ${inr(projected())}.`);
+}
+async function dueNudge(){
+ const soon=S.up.filter(x=>daysTo(x.due_date)<=3);if(!soon.length)return;
+ bot('wave','talk');await say(`Reminder: ${soon.map(x=>`${x.category} ${inr(x.amount)} (${dueLabel(x.due_date).toLowerCase()})`).join(', ')}. Tap Done in Upcoming once it happens.`);
+}
+async function markDone(id){
+ const x=S.up.find(u=>u.id===id);if(!x)return;
+ let row;try{row=await Store.addTx({kind:x.kind,amount:x.amount,category:x.category,note:x.note||'',txn_date:today()});await Store.updUp(id,{status:'done',done_txn_id:row.id})}catch(e){toast('Could not save: '+e.message);return}
+ S.tx.unshift(row);S.up=S.up.filter(u=>u.id!==id);renderAll();bot('hop','grin');toast(`Moved to statement: ${inr(x.amount)} ${x.category}`);
+ await checkRules({kind:x.kind,category:x.category});
+}
+function upItem(x){const n=daysTo(x.due_date),d=new Date(x.due_date+'T00:00');return `<div class="up ${n<0?'over':n<=3?'soon':''}"><div class="due"><b>${d.getDate()}</b>${d.toLocaleString('en-IN',{month:'short'})}</div><div><span class="pill">${esc(x.category)}</span> ${esc(x.note||'')}<br><small class="muted">${dueLabel(x.due_date)}</small></div><div class="amt k-${esc(x.kind)}">${inr(x.amount)}</div><div class="acts" style="grid-column:2/4"><button class="ok" data-done="${esc(x.id)}">Done</button><button class="x" data-updel="${esc(x.id)}" aria-label="Remove">✕</button></div></div>`}
+function renderUpcoming(){
+ const pr=prof(),pj=projected(),low=pr.min_balance&&pj<pr.min_balance;
+ $('#upTot').innerHTML=`<div><span class="muted">Upcoming expenses</span><b class="k-expense">${inr(upSum('expense'))}</b></div><div><span class="muted">Upcoming income</span><b class="k-income">${inr(upSum('income'))}</b></div><div><span class="muted">Balance now</span><b>${inr(balance())}</b></div><div><span class="muted">Projected balance</span><b class="${low?'low':''}">${inr(pj)}</b></div>`;
+ const e=S.up.filter(x=>x.kind==='expense'),i=S.up.filter(x=>x.kind==='income');
+ $('#upExp').innerHTML=e.length?e.map(upItem).join(''):'<p class="muted">No upcoming expenses.</p>';
+ $('#upInc').innerHTML=i.length?i.map(upItem).join(''):'<p class="muted">No upcoming income.</p>';
+ fillUpCats();if(!$('#uDate').value){const d=new Date();d.setDate(d.getDate()+7);$('#uDate').value=today(d)}$('#uDate').min=today();
+}
+function fillUpCats(){const k=$('#uKind').value,cur=$('#uCat').value,pool=S.cats.filter(c=>c.kind===k).map(c=>c.name);if(!pool.length)pool.push(k==='income'?'Income':'Other');$('#uCat').innerHTML=pool.map(n=>`<option>${esc(n)}</option>`).join('');if(pool.includes(cur))$('#uCat').value=cur}
+$('#uKind').addEventListener('change',fillUpCats);
+for(const id of ['#upExp','#upInc'])$(id).addEventListener('click',async e=>{const d=e.target.dataset||{};if(d.done)return markDone(d.done);if(d.updel){await Store.delUp(d.updel);S.up=S.up.filter(u=>u.id!==d.updel);renderAll();toast('Removed')}});
+$('#upForm').addEventListener('submit',async e=>{e.preventDefault();const amount=+$('#uAmt').value;if(!(amount>0))return;
+ try{const row=await Store.addUp({kind:$('#uKind').value,amount,category:$('#uCat').value,note:$('#uNote').value.trim(),due_date:$('#uDate').value});S.up.push(row);S.up.sort((a,b)=>a.due_date.localeCompare(b.due_date))}catch(err){return toast('Could not save: '+err.message)}
+ $('#uAmt').value='';$('#uNote').value='';renderAll();bot('hop','grin');toast('Added to upcoming')});
+
 /* ---------- renders ---------- */
 function renderAll(){
  const pr=prof();
  $('#botNameEl').textContent=pr.bot_name||'Kharchu';
  const b=balance();$('#balEl').textContent=inr(b);$('#balBox').classList.toggle('low',!!pr.min_balance&&b<pr.min_balance);
- if(tab==='statement')renderStatement();if(tab==='insights')renderInsights();if(tab==='cats')renderCats();if(tab==='rewards')renderRewards();if(tab==='me')renderMe();
+ if(tab==='statement')renderStatement();if(tab==='insights')renderInsights();if(tab==='cats')renderCats();if(tab==='rewards')renderRewards();if(tab==='me')renderMe();if(tab==='upcoming')renderUpcoming();
 }
 function renderStatement(){
  const months=[...new Set(S.tx.map(t=>monthKey(t.txn_date)))].sort().reverse();
@@ -342,6 +432,7 @@ function renderRewards(){
  const b=balance(),al=[];
  if(pr.min_balance&&b<pr.min_balance)al.push(['bad',`Balance ${inr(b)} is below your minimum of ${inr(pr.min_balance)}.`]);
  else if(pr.min_balance&&b<pr.min_balance*1.25)al.push(['warn',`Balance ${inr(b)} is getting close to your minimum of ${inr(pr.min_balance)}.`]);
+ if(S.up.length&&pr.min_balance&&projected()<pr.min_balance)al.push(['warn',`After your upcoming bills and income, balance would be ${inr(projected())}, below your minimum of ${inr(pr.min_balance)}.`]);
  const g=groupMonth(),tot=g.reduce((a,x)=>a+x[1],0);if(g[0]&&tot&&g[0][1]/tot>.45)al.push(['warn',`${g[0][0]} takes ${Math.round(g[0][1]/tot*100)}% of this month's spending.`]);
  if(!al.length)al.push(['ok','All good — no alerts right now.']);
  $('#alerts').innerHTML=al.map(([c,t])=>`<div class="alert ${c}">${esc(t)}</div>`).join('');
@@ -354,7 +445,7 @@ $('#ruleForm').addEventListener('submit',async e=>{e.preventDefault();S.profile=
 function renderMe(){const pr=prof();$('#pNick').value=pr.user_nickname||'';$('#pBot').value=pr.bot_name||'';$('#pOpen').value=pr.opening_balance??0}
 $('#meForm').addEventListener('submit',async e=>{e.preventDefault();S.profile=await Store.saveProfile({...prof(),user_nickname:$('#pNick').value.trim()||prof().user_nickname,bot_name:$('#pBot').value.trim()||prof().bot_name,opening_balance:+$('#pOpen').value||0});renderAll();toast('Profile saved');botSay(`Call me ${prof().bot_name}!`)});
 $('#redoSetup').addEventListener('click',()=>{show('chat');startOnboarding()});
-$('#logout').addEventListener('click',async()=>{await Store.signOut();S={user:null,profile:null,cats:[],tx:[],rewards:[]};$('#app').hidden=true;$('#auth').hidden=false;show('chat');signup=false;setAuthMode()});
+$('#logout').addEventListener('click',async()=>{await Store.signOut();S={user:null,profile:null,cats:[],tx:[],rewards:[],up:[]};$('#app').hidden=true;$('#auth').hidden=false;show('chat');signup=false;setAuthMode()});
 
 /* ---------- boot ---------- */
 (async()=>{

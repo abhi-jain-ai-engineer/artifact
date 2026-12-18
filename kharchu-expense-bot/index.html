@@ -165,6 +165,7 @@ main>section{padding:22px;animation:rise .35s ease-out}
   <div class="bal" id="balBox"><span class="muted">Balance</span><b id="balEl">₹0</b></div>
   <nav role="tablist" aria-label="Sections">
    <button role="tab" data-tab="chat" aria-selected="true">Chat</button>
+   <button role="tab" data-tab="upcoming">Upcoming</button>
    <button role="tab" data-tab="statement">Statement</button>
    <button role="tab" data-tab="insights">Insights</button>
    <button role="tab" data-tab="cats">Categories</button>
@@ -196,6 +197,36 @@ main>section{padding:22px;animation:rise .35s ease-out}
  <div id="log" aria-live="polite"></div>
  <div id="chips"></div>
  <form id="chatForm"><input id="say" autocomplete="off" placeholder="Type an expense, income or saving…" aria-label="Message"><button class="btn" type="submit">Send</button></form>
+</section>
+
+<style>
+.upList{display:grid;gap:8px}
+.up{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:12px;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid var(--line)}
+.up.over{border-color:var(--bad);background:rgba(255,107,139,.1)}
+.up.soon{border-color:var(--warn)}
+.due{grid-row:span 2;display:grid;place-items:center;min-width:64px;padding:6px 8px;border-radius:12px;background:rgba(155,92,255,.2);font-weight:800;font-size:13px;text-align:center;line-height:1.2}
+.due b{font-family:Fredoka;font-size:20px;display:block}
+.up .amt{font-family:Fredoka;font-size:20px;font-weight:700;text-align:end}
+.up .acts{display:flex;gap:6px;justify-content:end}
+.up .ok{min-height:36px;padding:4px 12px;border-radius:10px;border:0;background:var(--good);color:#06290f;font-weight:800}
+.upForm{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-top:16px}
+.tot b.low{color:var(--bad)}
+</style>
+<section id="upcoming" class="card" data-panel="upcoming" hidden>
+ <div class="head"><h2>Upcoming</h2><span class="muted">Planned money that has not happened yet</span></div>
+ <div class="tot" id="upTot"></div>
+ <div class="grid2" style="margin-top:0">
+  <div class="box"><h3>Upcoming expenses</h3><div class="upList" id="upExp"></div></div>
+  <div class="box"><h3>Upcoming income</h3><div class="upList" id="upInc"></div></div>
+ </div>
+ <form class="box upForm" id="upForm">
+  <select id="uKind" aria-label="Type"><option value="expense">Expense</option><option value="income">Income</option></select>
+  <input id="uAmt" type="number" min="1" inputmode="numeric" placeholder="Amount (₹)" aria-label="Amount" required>
+  <select id="uCat" aria-label="Category"></select>
+  <input id="uNote" placeholder="For what, e.g. Rent" aria-label="For what">
+  <input id="uDate" type="date" aria-label="Due date" required>
+  <button class="btn" type="submit">Add upcoming</button>
+ </form>
 </section>
 
 <style>
