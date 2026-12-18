@@ -49,11 +49,11 @@ const mouse={x:0,y:0};
 })();
 
 /* ---------- robot ---------- */
-for(const el of $$('[data-bot]'))el.appendChild($('#botTpl').content.cloneNode(true));
+{const tpl=$('#botTpl').innerHTML;$$('[data-bot]').forEach((el,i)=>{el.innerHTML=tpl.replace(/\b(gBody|gFace|gShadow)\b/g,'$1'+i)})}
 let scrollLook=0,scrollT;
 function track(x,y){
  mouse.x=x/innerWidth*2-1;mouse.y=y/innerHeight*2-1;
- for(const svg of $$('.bot')){
+ for(const svg of $$('svg.bot')){
   const r=svg.getBoundingClientRect();if(!r.width)continue;
   const cx=r.left+r.width/2,cy=r.top+r.height*.35;
   const dx=x-cx,dy=y-cy,d=Math.hypot(dx,dy)||1,k=Math.min(1,d/300);
@@ -74,7 +74,7 @@ let lastSY=0;
 document.addEventListener('scroll',e=>{const el=e.target.scrollTop!==undefined?e.target:document.scrollingElement;const y=el.scrollTop||0;scrollLook=Math.max(-5,Math.min(5,(y-lastSY)*.4));lastSY=y;track(last.x,last.y);clearTimeout(scrollT);scrollT=setTimeout(()=>{scrollLook=0;track(last.x,last.y)},250)},{capture:true,passive:true});
 const MOUTH={smile:'M88 102 Q100 112 112 102',talk:'M92 100 Q100 114 108 100 Q100 106 92 100',grin:'M84 98 Q100 120 116 98 Z',worry:'M88 108 Q100 98 112 108'};
 function bot(action,mood){
- for(const svg of $$('.bot')){
+ for(const svg of $$('svg.bot')){
   if(action){svg.classList.remove(action);void svg.getBBox;svg.getBoundingClientRect();svg.classList.add(action);setTimeout(()=>svg.classList.remove(action),1000)}
   if(mood){const m=svg.querySelector('#mouth');m.setAttribute('d',MOUTH[mood]);m.setAttribute('fill',mood==='grin'?'#7df0ff':'none');clearTimeout(svg._mt);if(mood!=='smile')svg._mt=setTimeout(()=>{m.setAttribute('d',MOUTH.smile);m.setAttribute('fill','none')},mood==='talk'?900:2600)}
  }
@@ -166,7 +166,7 @@ function show(t){
  for(const p of $$('[data-panel]'))p.hidden=p.dataset.panel!==t;
  bot(t==='rewards'?'spin':'wave','talk');botSay(lines[t](prof().user_nickname||'friend'));
  renderAll();if(t==='chat')$('#say').focus({preventScroll:true});
- if(innerWidth<=860)scrollTo({top:0,behavior:'smooth'});
+ if(innerWidth<=860)requestAnimationFrame(()=>$('main').scrollIntoView({behavior:'smooth',block:'start'}));
 }
 for(const b of $$('nav button'))b.addEventListener('click',()=>show(b.dataset.tab));
 
@@ -174,7 +174,7 @@ for(const b of $$('nav button'))b.addEventListener('click',()=>show(b.dataset.ta
 const log=$('#log');
 function add(cls,html){const d=document.createElement('div');d.className='m '+cls;d.innerHTML=html;log.appendChild(d);log.scrollTop=log.scrollHeight;return d}
 function say(text,extra=''){
- const t=add('bot','<span class="typing"><span></span><span></span><span></span></span>');bot(null,'talk');
+ const t=add('ai','<span class="typing"><span></span><span></span><span></span></span>');bot(null,'talk');
  return new Promise(r=>setTimeout(()=>{t.innerHTML=esc(text)+extra;log.scrollTop=log.scrollHeight;r()},420))
 }
 function chips(list,fn){const c=$('#chips');c.innerHTML=list.map((x,i)=>`<button type="button" data-i="${i}">${esc(x)}</button>`).join('');for(const b of c.querySelectorAll('button'))b.onclick=()=>{const v=list[b.dataset.i];c.innerHTML='';fn?fn(v):handle(v)}}
@@ -247,6 +247,15 @@ async function handle(text){
  if(/most|top|where.*spend|biggest/.test(t)){const g=groupMonth();if(!g.length){await say('No expenses this month yet!');return quickChips()}const tot=g.reduce((a,x)=>a+x[1],0);await say(`This month you spend most on ${g[0][0]}: ${inr(g[0][1])} (${Math.round(g[0][1]/tot*100)}% of spending).${g[1]?` Next is ${g[1][0]} at ${inr(g[1][1])}.`:''}`);return quickChips()}
  if(/this month|summary|report/.test(t)){const m=S.tx.filter(x=>monthKey(x.txn_date)===monthKey(today()));await say(`This month: earned ${inr(sum(m,'income'))}, spent ${inr(sum(m,'expense'))}, saved ${inr(sum(m,'saving'))}.`);return quickChips()}
  if(/^undo/.test(t)){const l=[...S.tx].sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at)))[0];if(!l){await say('Nothing to undo.');return quickChips()}await Store.delTx(l.id);S.tx=S.tx.filter(x=>x.id!==l.id);renderAll();await say(`Removed ${inr(l.amount)} · ${l.category}.`);return quickChips()}
+ const ai=await askAI(text);
+ if(ai&&ai.intent==='chat'&&ai.reply){await say(ai.reply);return quickChips()}
+ if(ai&&ai.intent==='log'&&['expense','income','saving'].includes(ai.kind)){
+  const pool=S.cats.filter(c=>c.kind===ai.kind),cat=pool.find(c=>c.name.toLowerCase()===String(ai.category||'').toLowerCase());
+  const amt=Number(ai.amount)>0?Number(ai.amount):parseAmt(text);
+  const p=parseTx(text);
+  pend={kind:ai.kind,amount:amt||null,category:cat?cat.name:guessCat(text,ai.kind),note:String(ai.note||p.note||'').slice(0,120),txn_date:/^\d{4}-\d{2}-\d{2}$/.test(ai.date||'')&&ai.date<=today()?ai.date:p.txn_date,need:null};
+  return next();
+ }
  const p=parseTx(text);pend={...p,need:null};return next();
 }
 async function next(){
@@ -272,6 +281,21 @@ async function checkRules(p){
  renderAll();
 }
 function groupMonth(mk=monthKey(today())){const g={};for(const x of S.tx)if(x.kind==='expense'&&monthKey(x.txn_date)===mk)g[x.category]=(g[x.category]||0)+Number(x.amount);return Object.entries(g).sort((a,b)=>b[1]-a[1])}
+/* ---------- optional Ollama brain (server function keeps the key secret) ---------- */
+let aiOff=false;
+async function askAI(text){
+ if(aiOff||Store.mode!=='cloud'||location.protocol!=='https:')return null;
+ const wait=add('ai','<span class="typing"><span></span><span></span><span></span></span>');
+ try{
+  const {data}=await sb.auth.getSession();const tok=data.session?.access_token;if(!tok)return null;
+  const c=new AbortController(),tm=setTimeout(()=>c.abort(),9000);
+  const r=await fetch('/api/chat',{method:'POST',signal:c.signal,headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify({text,today:today(),name:prof().user_nickname||'',bot:prof().bot_name||'',cats:S.cats.map(c=>({name:c.name,kind:c.kind}))})});
+  clearTimeout(tm);
+  if(r.status===501||r.status===404){aiOff=true;return null}
+  if(!r.ok)return null;
+  return await r.json();
+ }catch{return null}finally{wait.remove()}
+}
 $('#chatForm').addEventListener('submit',e=>{e.preventDefault();const v=$('#say').value;$('#say').value='';handle(v)});
 $('#say').addEventListener('input',()=>bot(null,'talk'));
 

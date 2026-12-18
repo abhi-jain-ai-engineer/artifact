@@ -23,6 +23,7 @@ A chatbot expense keeper. A cute robot (its eyes and body follow your cursor) si
 | `app.js` | App logic: auth, chat parser, statement, insights, rewards |
 | `pwa.js`, `sw.js`, `manifest.webmanifest` | Install prompt, offline cache, app manifest |
 | `api/icon.js`, `api/og.js` | Generated PNG icons and share image |
+| `api/chat.js` | Optional Ollama brain: reads chat messages with an LLM (needs `OLLAMA_API_KEY` in Vercel env; falls back to the built-in parser) |
 | `supabase_schema.sql` | Database tables and policies |
 
 ## Supabase settings
