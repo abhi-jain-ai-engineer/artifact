@@ -478,8 +478,7 @@ function vTeam() {
   };
   const access = f ? `<section class="card">${head('crown', 't-amber', 'Leader access', 'Only one leader at a time. Making someone leader moves every leader power to them instantly — the old leader goes back to Creator.')}
     <div class="rw">${leader ? `${av(leader, 52)}<div style="flex:1"><h4>👑 ${esc(leader.name)}</h4><div style="font-size:12.5px;color:var(--ink-2)">${esc(leader.email || '')} · can post team tasks, goals and meetings, nudge members</div></div>` : '<div style="flex:1"><h4>No leader yet</h4><div style="font-size:12.5px;color:var(--ink-2)">Pick a creator below and tap “Make leader”.</div></div>'}</div>
-    <p class="eyebrow">Faculty join code</p><form class="row" data-f="code"><input class="in grow" id="fc_code" name="code" placeholder="New faculty code" minlength="6" maxlength="40" required><button class="btn g">Update code</button></form>
-    <p style="font-size:12.5px;color:var(--ink-3);margin:6px 0 0">Other teachers sign in, open their profile and enter this code to get faculty access.</p></section>` : '';
+    <p style="font-size:12.5px;color:var(--ink-3);margin:12px 0 0">Teachers get faculty access automatically by creating an account with their @strideschool.ai email.</p></section>` : '';
   return `${access}<section class="card">${head('team', 't-sky', 'The crew', `${members().length} creators · ${members().filter((p) => quiet(p)).length} quiet for 3+ days`, `<button class="btn p sm" data-a="nudgeAll">${ic('bell', 'i s')} Nudge quiet ones</button>`)}<div class="list">${all.map(rowP).join('')}</div></section>`;
 }
 
@@ -505,7 +504,6 @@ function showSettings() {
       <button class="btn g" data-a="askNotif">${ic('bell', 'i s')} Alerts</button>
       <button class="btn g" data-a="theme">${ic('moon', 'i s')} Dark / light</button></div>
     <p style="font-size:12.5px;color:var(--ink-3)">On iPhone: open in Safari → Share → “Add to Home Screen”.</p>
-    ${role() === 'member' ? `<p class="eyebrow">Teacher?</p><form class="row" data-f="faculty"><input class="in grow" id="st_code" name="code" placeholder="Faculty code" autocomplete="off"><button class="btn g">Unlock faculty</button></form>` : ''}
     <p class="eyebrow">Account</p><button class="btn g" data-a="signout">${ic('out', 'i s')} Sign out</button>`);
 }
 function askLink(t) {
@@ -618,10 +616,6 @@ const F = {
     form.reset();
     await act(() => db.ins('cc_meetings', { title: fd.get('title').trim(), starts_at: new Date(fd.get('at')).toISOString(), link: link || null, notes: fd.get('notes').trim() || null, created_by: me.id }), '📅 Scheduled — everyone notified');
   },
-  async code(fd, form) { form.reset(); await act(() => db.rpc('cc_set_faculty_code', { p_code: fd.get('code').trim() }), 'Faculty code updated'); },
-  async faculty(fd) {
-    try { const ok = await db.rpc('cc_claim_faculty', { p_code: fd.get('code').trim() }); if (!ok) return toast('That code didn’t work'); await load(); closeLayer(); render(); toast('🎓 Faculty access unlocked'); } catch (e) { toast('⚠️ ' + e.message); }
-  },
   async name(fd) { await act(() => db.rpc('cc_rename', { p_name: fd.get('name') }), 'Name saved'); closeLayer(); },
 };
 
@@ -642,26 +636,71 @@ document.addEventListener('keydown', (e) => {
 });
 document.addEventListener('input', (e) => { if (e.target.id === 'idea_body') { e.target.style.height = 'auto'; e.target.style.height = Math.min(160, e.target.scrollHeight) + 'px'; } });
 
-/* ── sign in ───────────────────────────────────────────────────────── */
-function showLogin(msg = '') {
+/* ── sign in: email + password, confirmed by email ──────────────────
+ * Faculty create their account with an @strideschool.ai address (the
+ * database gives that domain faculty access). Everyone else is a student;
+ * faculty later pick one student as Club Leader. */
+const FAC_DOMAIN = '@strideschool.ai';
+let authMode = 'in', authRole = 'student';
+function showLogin(msg = '', good = true) {
+  const m = authMode;
+  const tabs = `<div class="seg" style="background:#eef0f6;margin:16px 0 12px;width:100%"><button style="flex:1" class="${m === 'in' ? 'on' : ''}" data-a="authMode" data-id="in">Sign in</button><button style="flex:1" class="${m === 'up' ? 'on' : ''}" data-a="authMode" data-id="up">Create account</button></div>`;
+  const pw = (id, ph, ac) => `<input class="in" type="password" id="${id}" name="${id === 'lg_pw2' ? 'pw2' : 'pw'}" placeholder="${ph}" required minlength="8" autocomplete="${ac}">`;
+  const forms = {
+    in: `<form class="form" data-f="signin"><input class="in" type="email" id="lg_email" name="email" placeholder="Email" required autocomplete="email">${pw('lg_pw', 'Password', 'current-password')}
+      <button class="btn p">Sign in</button><button type="button" class="btn g sm" style="justify-self:start" data-a="authMode" data-id="forgot">Forgot password?</button></form>`,
+    up: `<div class="seg" style="background:#eef0f6;margin-bottom:10px"><button type="button" class="${authRole === 'student' ? 'on' : ''}" data-a="authRole" data-id="student">🎬 I'm a student</button><button type="button" class="${authRole === 'faculty' ? 'on' : ''}" data-a="authRole" data-id="faculty">🎓 I'm faculty</button></div>
+      <form class="form" data-f="signup"><input class="in" id="lg_name" name="name" placeholder="Full name" required maxlength="40" autocomplete="name">
+      <input class="in" type="email" id="lg_email" name="email" placeholder="${authRole === 'faculty' ? 'you' + FAC_DOMAIN : 'Your email (Gmail is fine)'}" required autocomplete="email">
+      ${pw('lg_pw', 'Password (8+ characters)', 'new-password')}${pw('lg_pw2', 'Repeat password', 'new-password')}
+      <button class="btn p">Create account</button>
+      <p style="font-size:12px;color:#8a91ab;margin:0">${authRole === 'faculty' ? `Faculty must use their ${FAC_DOMAIN} email.` : 'Your faculty can later make you Club Leader — same dashboard, extra powers.'}</p></form>`,
+    forgot: `<form class="form" data-f="forgot"><p style="margin:12px 0 0;color:#4a5272">Enter your email and we'll send a reset link.</p><input class="in" type="email" id="lg_email" name="email" placeholder="Email" required autocomplete="email"><button class="btn p">Send reset link</button><button type="button" class="btn g sm" style="justify-self:start" data-a="authMode" data-id="in">Back to sign in</button></form>`,
+    reset: `<form class="form" data-f="newpass"><p style="margin:12px 0 0;color:#4a5272">Choose a new password.</p>${pw('lg_pw', 'New password', 'new-password')}${pw('lg_pw2', 'Repeat password', 'new-password')}<button class="btn p">Save password</button></form>`,
+  };
   root.innerHTML = `<div class="login"><section class="hero">${scene()}<div class="in-h" style="justify-content:center">
     <div class="box">
       <div class="row" style="gap:12px"><span class="logo" style="margin:0">R</span><div><h2>${APP}</h2><div style="color:#4a5272;font-size:13px">Creator Club · Ghaziabad</div></div></div>
-      <p style="color:#4a5272;margin:14px 0">Tasks, trending reels, ideas, rewards and meetings for the crew. No cap.</p>
-      <button class="gbtn" data-a="google"><svg viewBox="0 0 48 48" width="20" height="20"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg> Students: continue with Gmail</button>
-      <div class="or">faculty & leader · or any email</div>
-      <form class="form" data-f="magic"><input class="in" type="email" id="lg_email" name="email" placeholder="you@stride.ac.in" required autocomplete="email"><button class="btn p">${ic('send', 'i s')} Email me a sign-in link</button></form>
-      <p id="lg_msg" style="font-size:13px;color:#0e9f6e;min-height:18px;margin:10px 0 0">${esc(msg)}</p>
-      <p style="font-size:12px;color:#8a91ab;margin:4px 0 0">Your role (Creator, Leader, Faculty) comes from the club, not the sign-in method. <a href="?demo">Try the demo</a></p>
+      ${m === 'in' || m === 'up' ? tabs : ''}${forms[m]}
+      <p id="lg_msg" style="font-size:13px;color:${good ? '#0e9f6e' : '#e5486a'};min-height:18px;margin:10px 0 0">${esc(msg)}</p>
+      <p style="font-size:12px;color:#8a91ab;margin:4px 0 0"><a href="?demo">Try the demo</a></p>
     </div></div></section></div>`;
 }
-A.google = async () => {
-  const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname, queryParams: { prompt: 'select_account' } } });
-  if (error) toast('Google sign-in isn’t switched on yet — use the email link');
+const say = (msg, good = false) => { const e = $('#lg_msg'); if (e) { e.style.color = good ? '#0e9f6e' : '#e5486a'; e.textContent = msg; } };
+const busy = (form, on) => { const b = form.querySelector('.btn.p'); if (b) { b.disabled = on; b.dataset.t ??= b.textContent; b.textContent = on ? 'Please wait…' : b.dataset.t; } };
+A.authMode = (id) => { authMode = id; showLogin(); };
+A.authRole = (id) => { authRole = id; showLogin(); };
+F.signin = async (fd, form) => {
+  busy(form, true);
+  const { error } = await sb.auth.signInWithPassword({ email: fd.get('email').trim(), password: fd.get('pw') });
+  busy(form, false);
+  if (error) say(/confirm/i.test(error.message) ? 'Please confirm your email first — check your inbox (and spam).' : /invalid/i.test(error.message) ? 'Wrong email or password.' : error.message);
 };
-F.magic = async (fd) => {
-  const { error } = await sb.auth.signInWithOtp({ email: fd.get('email').trim(), options: { emailRedirectTo: location.origin + location.pathname } });
-  $('#lg_msg').textContent = error ? '⚠️ ' + error.message : '✉️ Check your inbox and tap the link to sign in.';
+F.signup = async (fd, form) => {
+  const email = fd.get('email').trim().toLowerCase();
+  if (fd.get('pw') !== fd.get('pw2')) return say('Passwords don’t match.');
+  if (authRole === 'faculty' && !email.endsWith(FAC_DOMAIN)) return say(`Faculty accounts need an ${FAC_DOMAIN} email.`);
+  if (authRole === 'student' && email.endsWith(FAC_DOMAIN)) return say(`${FAC_DOMAIN} emails are for faculty — pick “I'm faculty”.`);
+  busy(form, true);
+  const { data, error } = await sb.auth.signUp({ email, password: fd.get('pw'), options: { data: { full_name: fd.get('name').trim() }, emailRedirectTo: location.origin + location.pathname } });
+  busy(form, false);
+  if (error) return say(error.message);
+  if (data.user && !data.user.identities?.length) return say('That email already has an account — sign in instead.');
+  authMode = 'in'; showLogin(`✉️ Almost there! We sent a confirmation link to ${email}. Tap it, then sign in here.`);
+};
+F.forgot = async (fd, form) => {
+  busy(form, true);
+  const { error } = await sb.auth.resetPasswordForEmail(fd.get('email').trim(), { redirectTo: location.origin + location.pathname });
+  busy(form, false);
+  error ? say(error.message) : say('✉️ If that email has an account, a reset link is on its way.', true);
+};
+F.newpass = async (fd, form) => {
+  if (fd.get('pw') !== fd.get('pw2')) return say('Passwords don’t match.');
+  busy(form, true);
+  const { error } = await sb.auth.updateUser({ password: fd.get('pw') });
+  busy(form, false);
+  if (error) return say(error.message);
+  toast('🔑 Password updated'); const { data: { session } } = await sb.auth.getSession(); session ? enter(session) : (authMode = 'in', showLogin('Password saved — sign in.'));
 };
 
 /* ── live updates ──────────────────────────────────────────────────── */
@@ -678,8 +717,8 @@ let entered = false;
 async function enter(session) {
   if (entered) return; entered = true;
   const md = session.user.user_metadata || {};
-  const { data, error } = await sb.rpc('cc_touch', { p_name: md.full_name || md.name || null, p_avatar: md.avatar_url || md.picture || null });
-  if (error) { entered = false; showLogin('⚠️ ' + error.message); return; }
+  const { data, error } = await sb.rpc('cc_touch', { p_name: md.full_name || md.name || null, p_avatar: null });
+  if (error) { entered = false; await sb.auth.signOut(); showLogin('⚠️ ' + error.message, false); return; }
   me = data; await load(); render(); live();
   if (location.hash || location.search.includes('code=')) history.replaceState(null, '', location.pathname);
 }
@@ -789,8 +828,14 @@ async function boot() {
     } catch { sb = null; }
   }
   if (!sb) { DEMO = true; seedDemo(); me = byId('m3'); render(); toast('Demo mode — sample crew, nothing is saved'); return; }
-  sb.auth.onAuthStateChange((ev, session) => { if (ev === 'SIGNED_IN' && session && !me) enter(session); });
+  let recovering = /type=recovery/.test(location.hash);
+  sb.auth.onAuthStateChange((ev, session) => {
+    if (ev === 'PASSWORD_RECOVERY') { recovering = true; authMode = 'reset'; showLogin(); return; }
+    if (ev === 'SIGNED_IN' && session && !me && !recovering) enter(session);
+  });
   const { data: { session } } = await sb.auth.getSession();
-  session ? enter(session) : showLogin();
+  if (recovering) { authMode = 'reset'; showLogin(); }
+  else if (session) enter(session);
+  else showLogin(/type=signup/.test(location.hash) ? '✅ Email confirmed — sign in below.' : '');
 }
 boot();

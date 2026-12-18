@@ -4,9 +4,9 @@ Installable web app (PWA) for the Stride Creator Club with three views:
 
 | Role | Signs in with | Can do |
 |---|---|---|
-| 🎓 Faculty | email link (then enters the faculty code once) | everything: tasks for team / leader / one creator, trending reels, goals, timed rewards, shout-out points, meetings, pick or change the leader, remove members, nudge |
-| 👑 Club Leader | email link or Gmail | team tasks, goals, meetings, nudge quiet members |
-| 🎬 Creator | Gmail | tick tasks (with reel link), pitch ideas, reply and 🔥 in the Idea room, see goals, rewards, leaderboard, meetings |
+| 🎓 Faculty | email + password, account created with an @strideschool.ai email | everything: tasks for team / leader / one creator, trending reels, goals, timed rewards, shout-out points, meetings, pick or change the leader, remove members, nudge |
+| 👑 Club Leader | same student account — faculty switches leader on | team tasks, goals, meetings, nudge quiet members |
+| 🎬 Creator | email + password (any email) | tick tasks (with reel link), pitch ideas, reply and 🔥 in the Idea room, see goals, rewards, leaderboard, meetings |
 
 Leader access is a flag in the database, not a login: when faculty taps **Make leader**, every leader power moves to that student instantly and the old leader becomes a Creator again.
 
@@ -18,5 +18,5 @@ Leader access is a flag in the database, not a login: when faculty taps **Make l
 
 ## One-time Supabase setup
 1. Authentication → URL Configuration → add the Vercel URL to **Redirect URLs**.
-2. Authentication → Providers → **Google**: enable with a Google OAuth client (for Gmail sign-in).
-3. Faculty join code: shared privately by the club owner; change it any time from the Team page.
+2. Authentication → Providers → Email: keep **Confirm email** on (accounts must confirm before signing in).
+3. Authentication → SMTP: add your own email sender — Supabase's built-in one sends only a few emails an hour.
