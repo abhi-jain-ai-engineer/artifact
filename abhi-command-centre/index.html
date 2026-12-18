@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Abhi's command centre</title>
+<meta name="claude:search" content="A personal work command centre for a university faculty member, split into tabs: today's tasks and student events, semester planning, a class log, course curricula, certifications and a KRA scorecard with a pie chart and growth line. Looks like a modern dark-glass analytics dashboard in pink and purple with a sidebar, stat cards and gradient charts. Also called a faculty dashboard, KRA tracker, teaching planner or curriculum planner.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f0ff,#110720);--pan:light-dark(#ffffff,#1b0f2e);--ink:light-dark(#271043,#f5edff);--mut:light-dark(#76668f,#b9a7d3);--line:light-dark(#ebe0f8,#33204f);--band:#6d28d9;--acc:#ec4899;--acc2:#8b5cf6;--grad:linear-gradient(135deg,#ec4899,#8b5cf6);--ok:#10b981;--warn:#f59e0b;--g1:#ec4899;--g2:#8b5cf6;--g3:#22b8cf;--g4:#f59e0b;--glow:light-dark(0 10px 30px rgba(139,92,246,.10),0 10px 30px rgba(0,0,0,.35))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);background-image:radial-gradient(900px 500px at 85% -10%,color-mix(in srgb,#ec4899 14%,transparent),transparent 60%),radial-gradient(700px 500px at 20% 110%,color-mix(in srgb,#8b5cf6 14%,transparent),transparent 60%);background-attachment:fixed;color:var(--ink);font:16px/1.55 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Outfit",system-ui,sans-serif;line-height:1.05;margin:0}
+h2{font-size:clamp(22px,3vw,30px);font-weight:800}h3{font-size:18px;font-weight:700}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;border:0;border-radius:10px;min-height:44px;padding:0 16px;font-weight:600;background:var(--grad);color:#fff;box-shadow:0 6px 18px rgba(236,72,153,.25)}
+button.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line);box-shadow:none}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input,select,textarea{background:var(--pan);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;width:100%}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,3vw,28px)}
+.pan{background:var(--pan);border:1px solid var(--line);box-shadow:var(--glow);border-radius:20px;padding:clamp(16px,2.4vw,24px)}
+.mut{color:var(--mut);font-size:14px}
+.pill{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:99px;background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc)}
+.view{padding:24px 0 48px}.view[hidden]{display:none}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+@media(max-width:860px){.two{grid-template-columns:1fr}}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:linear-gradient(165deg,#22093f,#4c1d95 55%,#9d174d);color:#fff;padding:22px 0 0}
+header .wrap{max-width:none}
+.brand{display:flex;align-items:center;gap:10px;font:800 18px "Outfit"}
+.brand i{width:34px;height:34px;border-radius:10px;background:var(--grad);display:grid;place-items:center;font-style:normal;font-size:16px}
+nav a svg{width:18px;height:18px;flex:none;opacity:.9}
+nav a{display:flex;align-items:center;gap:10px}
+@media(min-width:1000px){
+ header{position:fixed;inset:0 auto 0 0;width:260px;padding:24px 14px;overflow-y:auto;z-index:5}
+ header .wrap{padding:0}
+ .hd{flex-direction:column;align-items:stretch;gap:18px}
+ header h1{font-size:26px!important}
+ .chips{gap:10px}.chips div{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:10px 12px;flex:1}
+ .chips div b{font-size:22px!important}
+ nav{flex-direction:column;overflow:visible;margin-top:18px;gap:2px}
+ nav a{border-radius:12px!important;padding:11px 14px!important}
+ nav a[aria-current=page]{background:var(--grad)!important;color:#fff!important;box-shadow:0 6px 18px rgba(236,72,153,.35)}
+ main{margin-left:260px}
+ .chips{display:none}
+ #today{font-size:13px!important}
+}
+.hd{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap}
+header h1{font-size:clamp(30px,4.6vw,48px);font-weight:800}
+header .sub{color:#e9d5ff;margin:6px 0 0;font-size:15px}
+.chips{display:flex;gap:22px;flex-wrap:wrap}
+.chips div b{display:block;font:800 clamp(26px,3.6vw,36px)/1 "Outfit"}
+.chips div span{color:#e9d5ff;font-size:13px}
+nav{display:flex;gap:4px;overflow-x:auto;margin-top:20px;scrollbar-width:none}
+nav a{flex:none;color:#e9d5ff;text-decoration:none;font-weight:600;padding:12px 16px;border-radius:12px 12px 0 0;min-height:44px}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
+nav a:hover{color:#fff}nav a[aria-current=page]:hover{color:var(--ink)}
+</style>
+<header>
+ <div class="wrap">
+  <div class="hd">
+   <div>
+    <div class="brand"><i>✦</i>Abhi OS</div>
+    <h1 style="margin-top:14px">Command centre</h1>
+    <p class="sub" id="today">Today</p>
+   </div>
+   <div class="chips">
+    <div><b id="score">0%</b><span>KRA score</span></div>
+    <div><b id="daysleft">–</b><span>days to 30 Jun</span></div>
+    <div><b id="opentasks">0</b><span>open tasks</span></div>
+   </div>
+  </div>
+  <nav id="nav" aria-label="Sections">
+   <a href="#today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18M12 3v18"/></svg>Today</a><a href="#planning"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg>Planning</a><a href="#class-log"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>Class log</a><a href="#curriculum"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5zM4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>Curriculum</a><a href="#certifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM8.2 13.9 7 23l5-3 5 3-1.2-9.1"/></svg>Certifications</a><a href="#exams"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h5"/></svg>Exams</a><a href="#iic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>IIC</a><a href="#creator-club"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>Creator Club</a><a href="#creator-challenge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 6l-9.5 9.5-5-5L1 18M17 6h6v6"/></svg>Creator Challenge</a><a href="#research"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2zM22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>Research</a><a href="#kra"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.2 15.9A10 10 0 1 1 8 2.8M22 12A10 10 0 0 0 12 2v10z"/></svg>KRA</a>
+  </nav>
+  <button id="signout" hidden onclick="this.textContent='Signing out…'">Sign out</button>
+ </div>
+</header>
+
+<style>
+.add{display:grid;grid-template-columns:minmax(0,1fr) 150px auto;gap:8px;margin:14px 0}
+@media(max-width:560px){.add{grid-template-columns:1fr 1fr}.add button{grid-column:span 2}}
+.task{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.task input{width:22px;height:22px;min-height:0;margin:auto;accent-color:var(--acc)}
+.task.done span{text-decoration:line-through;color:var(--mut)}
+.task small{color:var(--mut);display:block;font-size:13px}
+.task .x,.task .nb{background:none;color:var(--mut);padding:0 10px}
+.task .nb.has{color:var(--acc)}
+.tnote{grid-column:2/4;display:none}.task.open .tnote{display:block}
+.tnote textarea{min-height:70px;font-size:15px}
+.tnote-prev{display:block;font-size:13px;color:var(--ink);opacity:.8;margin-top:2px;white-space:pre-wrap}
+.notes{margin-top:20px}
+.notes textarea{min-height:200px;line-height:1.6}
+.nrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.ev{padding:12px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}
+.ev a{color:var(--ink);font-weight:700;text-decoration:none}.ev a:hover{text-decoration:underline}
+.ev .dl{font-weight:700;color:var(--acc);font-size:14px}
+</style>
+<style>
+#login{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:20px;background:linear-gradient(160deg,#22093f,#4c1d95 55%,#9d174d)}
+#login[hidden]{display:none}
+#login form{width:min(420px,100%);background:var(--pan);border-radius:24px;padding:28px;display:grid;gap:12px;box-shadow:0 30px 80px rgba(0,0,0,.4)}
+#login h2{font-size:28px}
+#signout{background:none;box-shadow:none;color:#e9d5ff;font-weight:500;padding:0;min-height:36px;justify-content:flex-start}
+</style>
+<div id="login" hidden><form id="lform"><div class="brand" style="color:var(--ink)"><i style="color:#fff">✦</i>Abhi OS</div><h2>Sign in</h2><p class="mut">Your command centre, synced with Supabase. Only the owner's account can see this data.</p>
+<label>Email<input id="lemail" type="email" autocomplete="username" required></label>
+<label>Password<input id="lpass" type="password" autocomplete="current-password" required minlength="8"></label>
+<button>Sign in</button><button type="button" class="ghost" id="lsignup">First time? Create account</button><p class="mut" id="lmsg"></p></form></div>
+<main>
+<style>
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:20px}
+@media(max-width:900px){.kpis{grid-template-columns:1fr 1fr}}
+.kpi{position:relative;overflow:hidden;background:var(--pan);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:var(--glow)}
+.kpi::after{content:"";position:absolute;right:-40px;top:-40px;width:100px;height:100px;border-radius:50%;background:var(--grad);opacity:.10}
+.kpi span{color:var(--mut);font-size:13px;font-weight:600}
+.kpi b{display:block;font:800 clamp(26px,3vw,34px)/1.1 "Outfit";margin:6px 0 4px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.kpi small{color:var(--mut);font-size:13px}
+.kpi .bar{margin:8px 0 0;height:6px}
+.hello{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.hello h2{font-size:clamp(24px,3.4vw,34px)}
+.sync{font-size:13px;color:var(--mut);display:flex;align-items:center;gap:6px}
+.sync i{width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.sync.err i{background:var(--acc)}
+</style>
+<div class="view" id="v-today" data-view="today">
+ <div class="wrap">
+  <div class="hello"><div><h2 id="greet">Hello, Abhi</h2><p class="mut" id="greetsub">Here is what needs you today.</p></div><div class="sync" id="sync"><i></i><span>Saved</span></div></div>
+  <div class="kpis">
+   <div class="kpi"><span>KRA score</span><b id="k-kra">0%</b><div class="bar"><i id="k-kra-bar" style="width:0%"></i></div><small>of 100% by 30 Jun</small></div>
+   <div class="kpi"><span>Due this week</span><b id="k-week">0</b><small id="k-over">0 overdue</small></div>
+   <div class="kpi"><span>Open tasks</span><b id="k-open">0</b><small id="k-done">0 done</small></div>
+   <div class="kpi"><span>Challenge views</span><b id="k-views">0</b><div class="bar"><i id="k-views-bar" style="width:0%"></i></div><small>target 12.6M</small></div>
+  </div>
+ </div>
+ <div class="wrap two">
+  <div class="pan">
+   <h2>Today's tasks</h2>
+   <p class="mut">Your general tasks, plus anything from any tab that is overdue or due in the next 7 days.</p>
+   <form class="add" id="taskform">
+    <input id="tasktext" placeholder="e.g. Book seminar hall for Friday" aria-label="New task">
+    <input id="taskdue" type="date" aria-label="Due date">
+    <button>Add</button>
+   </form>
+   <div id="tasks" class="tasklist"><p class="mut">Loading your tasks…</p></div>
+  </div>
+  <div class="pan">
+   <h2>5 events for your students</h2>
+   <p class="mut">Picked for first-year BBA students: free to enter, open in Jan–Feb 2027. Checked 17 Dec 2026; confirm on each site before sharing.</p>
+   <div id="events"></div>
+  </div>
+ </div>
+ <div class="wrap">
+  <div class="pan notes">
+   <h2>Task notes</h2>
+   <p class="mut">Jot anything here: ideas, follow-ups, things people asked you for. Write one task per line, then turn the lines into tasks. Add a date at the end of a line, like "Mail HOD about lab @ 2027-01-05", to set a due date.</p>
+   <textarea id="pad" placeholder="Call Delhi campus about teacher training&#10;Send hackathon list to Creator Club @ 2026-12-20&#10;Ideas for Mini Project 1…"></textarea>
+   <div class="nrow"><button id="padtasks">Turn lines into tasks</button><span class="mut" id="padmsg">Notes save as you type.</span></div>
+  </div>
+ </div>
+</div>
+
+<style>
+.subj{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:18px 0}
+@media(max-width:760px){.subj{grid-template-columns:1fr}}
+.sc{border:1.5px solid var(--line);border-radius:14px;padding:16px}
+.sc b{font:800 34px/1 "Outfit"}
+.bar{height:10px;background:var(--line);border-radius:99px;overflow:hidden;margin:10px 0 6px}
+.bar i{display:block;height:100%;background:var(--grad)}
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
+.flow div{border-left:4px solid var(--g2);padding:6px 12px;background:color-mix(in srgb,var(--g2) 8%,transparent);border-radius:0 10px 10px 0}
+.flow b{display:block;font-family:"Outfit"}
+@media(max-width:760px){.flow{grid-template-columns:1fr 1fr}}
+.gate{display:grid;gap:10px;padding:14px;border-radius:12px;background:color-mix(in srgb,var(--warn) 12%,transparent);margin:12px 0}
+.gate div{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.alert{padding:12px 14px;border-radius:12px;margin:8px 0;font-weight:500}
+.alert.bad{background:color-mix(in srgb,var(--acc) 12%,transparent)}
+.alert.good{background:color-mix(in srgb,var(--ok) 12%,transparent)}
+.fmt{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.fmt span{font-size:13px;padding:4px 10px;border-radius:99px;border:1.5px solid var(--line)}
+</style>
+<div class="view" id="v-planning" data-view="planning" hidden>
+ <div class="wrap">
+  <div class="pan" style="border-top:6px solid var(--acc)">
+   <span class="pill">Goal 1 · 20% weight</span>
+   <h2 style="margin-top:10px">Semester planning</h2>
+   <p class="mut">Schedule progression 95% · lesson plans 7 days early · course progression 90–110%</p>
+   <div class="two" style="margin-top:16px">
+    <label>Semester 2 start (tentative)<input type="date" id="start"></label>
+    <label>Sessions per week, each subject<select id="perweek"><option>1</option><option selected>2</option><option>3</option></select></label>
+   </div>
+   <div class="subj" id="subjcards"></div>
+   <div id="alerts"></div>
+  </div>
+  <div class="pan" style="margin-top:20px">
+   <h2>Weekly lesson-plan cycle</h2>
+   <div class="flow">
+    <div><b>Wednesday</b>You add notes for next week below</div>
+    <div><b>Thursday</b>7 plans for next week drafted in the Stride format</div>
+    <div><b>Thu–Fri</b>You approve or edit each plan</div>
+    <div><b>Day 8 before</b>Reminder if a plan is still not approved</div>
+   </div>
+   <div class="gate" id="gate"></div>
+   <label for="wednotes"><b id="wedlabel">Wednesday notes</b></label>
+   <textarea id="wednotes" rows="4" placeholder="What to change next week: topics to slow down on, events, student feedback, examples to use…"></textarea>
+   <p class="mut" id="wedsaved">Saved notes feed the Thursday drafts.</p>
+   <div class="mut">Every plan follows your Stride session plan:</div>
+   <div class="fmt"><span>1 Session details</span><span>2 Project through-line</span><span>3 Outcomes and artefact</span><span>4 Prerequisites and assets</span><span>5 Session flow, ≥50% S+T</span><span>6 Sticking points</span><span>7 Assessment</span><span>8 Post-class reflection</span><span>+ PPT, notes, assignment</span></div>
+  </div>
+ </div>
+</div>
+
+<style>
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.tabs button[aria-pressed=true]{background:var(--acc)}
+.tabs button[aria-pressed=false]{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.log{display:grid;grid-template-columns:40px minmax(0,1.4fr) auto minmax(0,1fr);gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.log .n{font:700 14px "Outfit";color:var(--mut)}
+.log .mod{font-size:13px;color:var(--mut)}
+.seg{display:flex;gap:4px}
+.seg button{min-height:40px;padding:0 10px;font-size:14px;background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.seg button.on[data-s=done]{background:var(--ok);color:#fff;border-color:var(--ok)}
+.seg button.on[data-s=part]{background:var(--warn);color:#fff;border-color:var(--warn)}
+.seg button.on[data-s=miss]{background:var(--acc);color:#fff;border-color:var(--acc)}
+@media(max-width:760px){.log{grid-template-columns:32px minmax(0,1fr)}.log .seg,.log input{grid-column:2}}
+</style>
+<div class="view" id="v-class-log" data-view="class-log" hidden>
+ <div class="wrap">
+  <div class="pan">
+   <h2>Class log</h2>
+   <p class="mut">After each class tap Done, Partly or Missed and add a line about what happened. These notes feed the next week's plans and the progression figures.</p>
+   <div class="tabs" id="logtabs"></div>
+   <div id="log"></div>
+  </div>
+ </div>
+</div>
+
+<style>
+.cur-head{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:860px){.cur-head{grid-template-columns:1fr}}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
+.facts div{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px}
+.facts b{display:block;font:800 26px/1 "Outfit"}
+@media(max-width:560px){.facts{grid-template-columns:1fr 1fr}}
+.mix{display:flex;height:14px;border-radius:99px;overflow:hidden;margin:6px 0}
+.cos{margin:10px 0 0;padding-left:20px}.cos li{margin:4px 0}
+.mods{display:grid;gap:8px;margin:18px 0}
+.modrow{display:grid;grid-template-columns:150px minmax(0,1fr) 60px;gap:10px;align-items:center;font-size:14px}
+.modrow .tr{height:22px;background:var(--line);border-radius:6px;overflow:hidden}
+.modrow .tr i{display:block;height:100%}
+.cur{width:100%;border-collapse:collapse;font-size:14px}
+.cur th,.cur td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.cur th{font-size:13px;color:var(--mut);font-weight:600;position:sticky;top:0;background:var(--pan)}
+.cur .grp td{font:800 16px "Outfit";padding-top:20px;color:var(--acc)}
+.cur .ty{font-weight:700;font-size:12px;padding:2px 8px;border-radius:6px;white-space:nowrap}
+.ty.L{background:color-mix(in srgb,var(--g2) 15%,transparent);color:var(--g2)}
+.ty.P{background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok)}
+.ty.M{background:color-mix(in srgb,var(--acc) 15%,transparent);color:var(--acc)}
+.cur tr.proj td{background:color-mix(in srgb,var(--acc) 5%,transparent)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+</style>
+<div class="view" id="v-curriculum" data-view="curriculum" hidden>
+ <div class="wrap">
+  <div class="pan">
+   <div class="tabs" id="curtabs"></div>
+   <div id="curbody"></div>
+  </div>
+ </div>
+</div>
+
+<style>
+.cert{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.cert a{color:var(--ink);font-weight:700}
+@media(max-width:560px){.cert{grid-template-columns:1fr}}
+</style>
+<div class="view" id="v-certifications" data-view="certifications" hidden>
+ <div class="wrap">
+  <div class="pan">
+   <span class="pill">KPI 1d · target 6</span>
+   <h2 style="margin-top:10px">Certifications · <span id="certcount">0</span> of 6 done</h2>
+   <p class="mut">All free with a certificate or badge and no credit or debit card asked for, as checked on 17 Dec 2026. Pick 6; mark each one done when the certificate arrives.</p>
+   <div id="certs"></div>
+  </div>
+ </div>
+</div>
+
+<style>
+.krahero{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:28px;align-items:center;background:linear-gradient(135deg,#2e1065,#6d28d9 55%,#be185d);box-shadow:var(--glow);color:#fff;border-radius:18px;padding:24px}
+.krahero svg{width:100%;height:auto}
+.leg div{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.14)}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:8px;vertical-align:-1px}
+#growth{width:100%;height:80px;margin-top:12px}
+@media(max-width:620px){.krahero{grid-template-columns:1fr}.krahero>svg{max-width:240px;margin:auto}}
+.kra{width:100%;border-collapse:collapse;font-size:15px}
+.kra th,.kra td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.kra th{font-size:13px;color:var(--mut);font-weight:600}
+.kra input{max-width:130px;min-height:40px;padding:6px 10px}
+.kra .grp td{font:700 15px "Outfit";padding-top:18px}
+.road{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:14px}
+.road div{border:1.5px solid var(--line);border-radius:12px;padding:12px}
+.road b{font-family:"Outfit";display:block}
+@media(max-width:760px){.road{grid-template-columns:1fr 1fr}}
+</style>
+<div class="view" id="v-kra" data-view="kra" hidden>
+ <div class="wrap">
+  <div class="krahero">
+   <svg id="pie" viewBox="0 0 200 200" role="img" aria-label="KRA score by goal"></svg>
+   <div>
+    <h2 style="color:#fff">Where your 100% comes from</h2>
+    <div class="leg" id="leg" style="margin-top:12px"></div>
+    <svg id="growth" role="img" aria-label="KRA score over time"></svg>
+    <div style="color:#e9d5ff;font-size:13px">Score growth: one point saved each day the score changes</div>
+   </div>
+  </div>
+  <div class="pan" style="margin-top:20px">
+   <h2>KRA scorecard</h2>
+   <p class="mut">Rows marked auto fill themselves from the class log and certifications. Type the rest as results come in. Achievement = actual ÷ target, capped at 100%.</p>
+   <div class="scroll">
+    <table class="kra stack"><thead><tr><th>ID</th><th>KPI</th><th>Target</th><th>Actual</th><th>Achieved</th><th>Score</th></tr></thead><tbody id="kra"></tbody></table>
+   </div>
+   <h3 style="margin-top:26px">Coming next</h3>
+   <div class="road">
+    <div><b>Goal 2</b>AI builds, assignments, internals</div>
+    <div><b>Mini and capstone</b>7 subjects, all teachers</div>
+    <div><b>Goals 3–4</b>Hackathons, feedback, startups, creator views, NPS</div>
+    <div><b>Club and campuses</b>Creator Club, teacher training, 4-campus hackathons</div>
+   </div>
+  </div>
+ </div>
+</div>
+<style>
+.role{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:860px){.role{grid-template-columns:1fr}}
+.first{border-left:5px solid var(--acc);padding:12px 16px;border-radius:0 12px 12px 0;background:color-mix(in srgb,var(--acc) 7%,transparent);margin:14px 0}
+.steps{counter-reset:st;list-style:none;padding:0;margin:14px 0 0}
+.steps li{counter-increment:st;position:relative;padding:0 0 16px 48px}
+.steps li::before{content:counter(st);position:absolute;left:0;top:0;width:34px;height:34px;border-radius:50%;background:var(--grad);color:#fff;font:800 16px/34px "Outfit";text-align:center}
+:root[data-theme=dark] .steps li::before{background:var(--grad)}
+.steps b{display:block;font-family:"Outfit"}
+.need{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.need span{font-size:13px;padding:4px 10px;border-radius:99px;border:1.5px solid var(--line)}
+.links a{display:block;padding:10px 0;border-bottom:1px solid var(--line);color:var(--ink);font-weight:700;text-decoration:none}
+.links a span{display:block;font-weight:400;font-size:14px;color:var(--mut)}
+.links a:hover{text-decoration:underline}
+.tl{display:grid;gap:0;margin-top:12px}
+.tl div{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.tl b{color:var(--acc);font-family:"Outfit"}
+.tl .past b{color:var(--mut)}
+.big2{font:800 clamp(36px,6vw,56px)/1 "Outfit"}
+.roster{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px;margin:12px 0}
+@media(max-width:560px){.roster{grid-template-columns:1fr 1fr}.roster button{grid-column:span 2}}
+.mem{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.mem small{display:block;color:var(--mut);font-size:13px}
+.dots{display:flex;gap:4px}.dots i{width:12px;height:12px;border-radius:50%;background:var(--line)}
+.dots i.ok{background:var(--ok)}.dots i.half{background:var(--warn)}
+#vchart{width:100%;height:200px}
+</style>
+<div class="view" id="v-exams" data-view="exams" hidden>
+ <div class="wrap">
+  <div class="pan" style="border-top:6px solid var(--acc)">
+   <span class="pill">Exams and assessments</span>
+   <h2 style="margin-top:10px">Exam making</h2>
+   <div class="role">
+    <div id="plan-exams"></div>
+    <div><h3>Coming up</h3><div class="tl" id="tl-dates-exams"></div></div>
+   </div>
+  </div>
+  
+  <div class="pan" style="margin-top:20px">
+   <h2>Tasks and to-do</h2>
+   <form class="add tf" data-sec="exams">
+    <input id="tt-exams" placeholder="Add a task for this section" aria-label="New task">
+    <input id="td-exams" type="date" aria-label="Due date">
+    <button>Add</button>
+   </form>
+   <div class="tasklist" id="tl-exams"></div>
+  </div>
+ </div>
+</div>
+<div class="view" id="v-iic" data-view="iic" hidden>
+ <div class="wrap">
+  <div class="pan" style="border-top:6px solid var(--acc)">
+   <span class="pill">Innovation Ambassador · IIC</span>
+   <h2 style="margin-top:10px">Institution's Innovation Council</h2>
+   <div class="role">
+    <div id="plan-iic"></div>
+    <div><h3>Funding and programmes to use</h3><div class="links" id="iic-links"></div></div>
+   </div>
+  </div>
+  
+  <div class="pan" style="margin-top:20px">
+   <h2>Tasks and to-do</h2>
+   <form class="add tf" data-sec="iic">
+    <input id="tt-iic" placeholder="Add a task for this section" aria-label="New task">
+    <input id="td-iic" type="date" aria-label="Due date">
+    <button>Add</button>
+   </form>
+   <div class="tasklist" id="tl-iic"></div>
+  </div>
+ </div>
+</div>
+<div class="view" id="v-creator-club" data-view="creator-club" hidden>
+ <div class="wrap">
+  <div class="pan" style="border-top:6px solid var(--acc)">
+   <span class="pill">Creator Club mentor</span>
+   <h2 style="margin-top:10px">Creator Club: 2 posts a week, every member</h2>
+   <div class="role">
+    <div id="plan-creator-club"></div>
+    <div><h3>Weekly rhythm</h3><div class="tl" id="club-rhythm"></div></div>
+   </div>
+  </div>
+  <div class="pan" style="margin-top:20px">
+   <h2>This week's posting check · <span id="clubwk"></span></h2>
+   <p class="mut" id="clubsum">Add your club members to start tracking.</p>
+   <form class="roster" id="clubform"><input id="clubname" placeholder="Student name" aria-label="Student name"><input id="clubhandle" placeholder="@instagram handle" aria-label="Instagram handle"><button>Add member</button></form>
+   <div id="clublist"></div>
+  </div>
+  <div class="pan" style="margin-top:20px">
+   <h2>Tasks and to-do</h2>
+   <form class="add tf" data-sec="creator-club">
+    <input id="tt-creator-club" placeholder="Add a task for this section" aria-label="New task">
+    <input id="td-creator-club" type="date" aria-label="Due date">
+    <button>Add</button>
+   </form>
+   <div class="tasklist" id="tl-creator-club"></div>
+  </div>
+ </div>
+</div>
+<div class="view" id="v-creator-challenge" data-view="creator-challenge" hidden>
+ <div class="wrap">
+  <div class="pan" style="border-top:6px solid var(--acc)">
+   <span class="pill">Creator Challenge lead</span>
+   <h2 style="margin-top:10px">Creator Challenge: road to 12M views</h2>
+   <div class="role">
+    <div id="plan-creator-challenge"></div>
+    <div><h3>Milestones</h3><div class="tl" id="cc-miles"></div></div>
+   </div>
+  </div>
+  <div class="pan" style="margin-top:20px">
+   <div class="two">
+    <div>
+     <h2>Views so far</h2>
+     <div class="big2" id="vtotal">0</div>
+     <div class="bar" style="height:14px"><i id="vbar" style="width:0%"></i></div>
+     <p class="mut" id="vsub">Log the total views across all challenge videos each week.</p>
+     <form class="roster" id="vform" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto"><input id="vdate" type="date" aria-label="Date"><input id="vval" type="number" inputmode="numeric" placeholder="Total views to date" aria-label="Total views"><button>Log</button></form>
+    </div>
+    <div><h3>Actual vs target path</h3><svg id="vchart" role="img" aria-label="Views against target"></svg><p class="mut">Pink: logged views. Grey dashes: steady path to the target by 30 Jun 2027.</p></div>
+   </div>
+  </div>
+  <div class="pan" style="margin-top:20px">
+   <h2>Tasks and to-do</h2>
+   <form class="add tf" data-sec="creator-challenge">
+    <input id="tt-creator-challenge" placeholder="Add a task for this section" aria-label="New task">
+    <input id="td-creator-challenge" type="date" aria-label="Due date">
+    <button>Add</button>
+   </form>
+   <div class="tasklist" id="tl-creator-challenge"></div>
+  </div>
+ </div>
+</div>
+<div class="view" id="v-research" data-view="research" hidden>
+ <div class="wrap">
+  <div class="pan" style="border-top:6px solid var(--acc)">
+   <span class="pill">Research and papers</span>
+   <h2 style="margin-top:10px">IC5'27 paper submission</h2>
+   <div class="role">
+    <div id="plan-research"></div>
+    <div><h3>Key dates</h3><div class="tl" id="tl-dates-research"></div><p class="mut" style="margin-top:10px">Conference site: <a href="https://hi-tech-gzb.github.io/IC5-27/" target="_blank" rel="noopener" style="color:var(--ink)">hi-tech-gzb.github.io/IC5-27</a></p></div>
+   </div>
+  </div>
+  
+  <div class="pan" style="margin-top:20px">
+   <h2>Tasks and to-do</h2>
+   <form class="add tf" data-sec="research">
+    <input id="tt-research" placeholder="Add a task for this section" aria-label="New task">
+    <input id="td-research" type="date" aria-label="Due date">
+    <button>Add</button>
+   </form>
+   <div class="tasklist" id="tl-research"></div>
+  </div>
+ </div>
+</div>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const fmt=s=>s?parse(s).toLocaleDateString('en-IN',{day:'numeric',month:'short'}):'';
+const now=new Date(),TODAY=ymd(now);
+
+const EVENTS=[
+ {n:'National AI Scholar 2027 (OpenAI × Ankur Warikoo)',d:'2026-12-31',w:'Individual, no coding needed, free ChatGPT is enough. Finale 27 Feb in New Delhi.',u:'https://internshala.com/competitions/national-ai-scholar-2027/'},
+ {n:'JioCoder Hackathon, January 2027',d:'2027-01-10',w:'Free online: build a website that solves a real problem, submit by 20 Jan. Good fit for AI-built sites.',u:'https://jiocoder.com/hackathon'},
+ {n:'HackTU 8.0, Thapar Institute, Patiala',d:'2027-01-18',w:'Free 25-hour in-person hackathon, 6–7 Feb. North India, registration on Devfolio.',u:'https://eventnews.in/events/hacktu-8-0-2027'},
+ {n:'HACK 2027, SIMATS Chennai (Round 1 online)',d:'2027-01-20',w:'Submit an idea PPT online, 1–20 Jan. Only shortlisted teams pay ₹199 each for the 18–19 Feb finale.',u:'https://hack2027.in/'},
+ {n:'Hack On-Line 2027',d:'2027-01-30',w:'Free 24-hour online hackathon, 27–28 Feb, teams of 1–5, prizes up to ₹15,000.',u:'https://www.hackon-line.co.in/'}
+];
+const CERTS=[
+ {id:'aif',n:'AI Fluency: Framework & Foundations',p:'Anthropic Academy',u:'https://anthropic.skilljar.com/ai-fluency-framework-foundations'},
+ {id:'aie',n:'AI Fluency for Educators',p:'Anthropic Academy',u:'https://anthropic.skilljar.com/ai-fluency-for-educators'},
+ {id:'gae',n:'Google AI Essentials',p:'Google Skills (no-cost track)',u:'https://cloud.google.com/blog/topics/training-certifications/upskill-for-the-holidays-no-cost-ai-training-from-google-skills'},
+ {id:'ibm',n:'Artificial Intelligence Fundamentals (badge)',p:'IBM SkillsBuild',u:'https://skillsbuild.org/digital-credentials'},
+ {id:'msa',n:'Applied Skills: Generate reports with AI research agents',p:'Microsoft Learn (free lab assessment)',u:'https://learn.microsoft.com/en-us/credentials/applied-skills/'},
+ {id:'hfa',n:'AI Agents Course',p:'Hugging Face',u:'https://huggingface.co/learn/agents-course/unit0/introduction'},
+ {id:'kag',n:'Intro to Machine Learning',p:'Kaggle Learn',u:'https://www.kaggle.com/learn'}
+];
+const DS=[['Data Basics','What is data and why it matters'],['M1 Excel','Excel refresh, cleaning, text and date functions'],['M1 Excel','Smart formulas with AI'],['M1 Excel','XLOOKUP and INDEX-MATCH'],['M1 Excel','Conditional formatting and validation'],['M1 Excel','PivotTables and slicers'],['M1 Excel','Charts and data storytelling'],['M1 Excel','Mini project 1: Excel dashboard'],['M2 SQL','What is a database and SQL'],['M2 SQL','Your first query: SELECT'],['M2 SQL','Filtering data'],['M2 SQL','Summarising data'],['M2 SQL','Joining tables'],['M2 SQL','Text-to-SQL with AI'],['M2 SQL','SQL challenge + mini project 2'],['M3 Python','Hello Python and Google Colab'],['M3 Python','Python basics'],['M3 Python','Loading data with Pandas'],['M3 Python','Cleaning data with Pandas'],['M3 Python','Filter, sort and group'],['M4 Viz','Charts in Python'],['M4 Viz','Power BI basics'],['M4 Viz','Power BI dashboard + AI visuals'],['M4 Viz','Tableau basics and comparison'],['M5 AI/ML','Responsible data and bias'],['M5 AI/ML','EDA with an AI data science agent'],['M5 AI/ML','What is machine learning (no-code)'],['M5 AI/ML','Build your first ML models'],['M5 AI/ML','Mini project 3: data story'],['Capstone','Capstone lab: Excel + SQL + Python + BI'],['Capstone','Capstone presentation'],['Assessment','Unseen timed case']];
+const CL=['Creator Challenge kick-off','Explore the creator world','Find your niche','Creator detective','Know your audience','Create your creator brand','Design your brand identity','Launch your channel','Create a professional profile','Find content ideas with AI','Build your content plan','Create a content calendar','Become a hook master','Write like a creator','Design your first post','Create a carousel','Make your first reel (1)','Make your first reel (2)','Launch your podcast episode (1)','Launch your podcast episode (2)','One idea, multiple contents','Create with AI responsibly','Build your creator website','Create a link hub','Talk to your audience','Find collaboration opportunities','Grow your channel','Run a content experiment','Understand your numbers','Build your creator dashboard (1)','Build your creator dashboard (2)','Find your best content','Improve content with AI','Plan your creator business','Manage your creator budget'].map(t=>['Unit I',t]).concat([['Unit II','Build your project portfolio'],['Unit II','Pitch your creator brand'],['Unit II','Present your performance'],['Unit II','Peer review challenge'],['Capstone','Improve and finalise your brand'],['Capstone','Creator Challenge final showcase']]);
+
+// Emerging Technologies and Applications (SEC201, 1L:0T:2P, 2 credits) — [module, unit, topic, sub-topics, concept, type, assignment, AI element, CO]
+const ETM=[
+ ['Module A: Cloud and IoT','Kick-off','The emerging tech map','Cloud, IoT, Industry 4.0, blockchain, AR/VR, robotics; hype cycle; where each shows up in daily Indian life (UPI, FASTag, Lenskart try-on)','Every technology in this course is already changing a business students use','L','No','Students ask an AI assistant to place 10 technologies on a hype cycle, then challenge two placements with evidence','CO1'],
+ ['Module A: Cloud and IoT','Unit 1','Cloud service models','IaaS, PaaS, SaaS; "pizza as a service"; who manages what','The model decides what the business controls and what it rents','L','No','AI-generated quiz on sorting 15 real products into IaaS, PaaS or SaaS','CO1'],
+ ['Module A: Cloud and IoT','Unit 1','Cloud deployment models','Public, private, hybrid, multi-cloud; Indian examples such as DigiLocker and bank core systems','The right model trades cost and speed against control and compliance','P','Yes','Teams map a company case to a deployment model and justify it in a 5-line memo checked with AI','CO2'],
+ ['Module A: Cloud and IoT','Unit 1','Hands-on: put an app on the cloud','Build a one-page business site with an AI app builder and deploy it on a free hosting tier (no card needed)','Deploying in minutes shows why startups go cloud-first','P','Yes','AI app builder writes the page; students deploy, share the live link and note what the cloud handled for them','CO2'],
+ ['Module A: Cloud and IoT','Unit 1','Cloud-based enterprise solutions','SaaS stack of an Indian SME: Zoho, Google Workspace, Tally on cloud, CRM; integration','A business can run almost every function on rented software','P','Yes','Students list a café or D2C brand\'s tools and ask AI to suggest a cheaper SaaS stack, then verify prices themselves','CO2'],
+ ['Module A: Cloud and IoT','Unit 1','Cost-benefit analysis and scalability','On-premise vs cloud cost over 3 years, pay-as-you-go, scaling for a sale day','Cloud turns large fixed costs into variable costs that grow with demand','P','Yes','Build a 3-year cost comparison in Google Sheets; AI writes the formulas, students check each one','CO3'],
+ ['Module A: Cloud and IoT','Unit 1','Security, governance and compliance','Shared responsibility model, data breaches, DPDP Act 2023, data localisation, cloud governance frameworks','Moving to the cloud does not move responsibility for the data','L','No','Case discussion of a real data breach; AI drafts a one-page cloud policy that students critique','CO3'],
+ ['Module A: Cloud and IoT','Unit 1','Hands-on: a cloud database behind an app','Free cloud database and form; data flowing from a form to a live table and a chart','Data stored in the cloud can be used from anywhere, instantly','P','Yes','Students describe a mini CRM in plain English and use an AI builder to connect it to a free cloud database','CO2'],
+ ['Module A: Cloud and IoT','Unit 2','IoT: sensors and connectivity','Sensors, actuators, Wi-Fi, Bluetooth, LoRa, 4G/5G, edge vs cloud','IoT links physical objects to data and decisions','L','No','AI explains 5 sensors in a smart home; students verify one claim each against a product datasheet','CO1'],
+ ['Module A: Cloud and IoT','Unit 2','Hands-on: build an IoT device in a simulator','Free online circuit simulator: temperature sensor, LED alert, reading data','Students see a sensor turn a reading into an action without buying hardware','P','Yes','AI writes the simulator code; students run it, change the alert threshold and explain each line in plain words','CO2'],
+ ['Module A: Cloud and IoT','Unit 2','IoT in smart cities and infrastructure','Smart Cities Mission, FASTag, smart meters, traffic control, waste management','IoT makes public services measurable and responsive','P','Yes','Teams pick one Indian city project, use AI research to summarise it, and fact-check two numbers from official sources','CO2'],
+ ['Module A: Cloud and IoT','Unit 2','IoT data: processing, storage and real-time analytics','Data streams, dashboards, alerts, real-time decision-making','IoT is only valuable when data turns into a decision','P','Yes','Feed simulator or sample sensor data into a sheet dashboard; AI suggests alert rules students test','CO2'],
+ ['Module A: Cloud and IoT','Unit 2','Industry 4.0','Automation, smart manufacturing, cyber-physical systems, digital twins, robotics and advanced manufacturing','Factories become connected systems that sense, decide and act','L','No','Watch a factory digital-twin demo; AI generates 5 "what if" scenarios students reason through','CO1'],
+ ['Module A: Cloud and IoT','Unit 2','Impact on business models and supply chains','Product to service (pay-per-use), predictive maintenance, transformation of production and supply chains, process optimisation','Connected products let firms sell outcomes, not just products','P','Yes','Business model canvas of a firm before and after IoT, drafted with AI and corrected by the team','CO4'],
+ ['Module A: Cloud and IoT','Mini project','Mini Project 1: Smart Business Upgrade','Teams pick a local business and design a cloud + IoT upgrade: simulator prototype, live landing page, 3-year cost sheet, 3-minute pitch','Combining cloud and IoT into one costed, working proposal','M','Yes','AI used across build, costing and pitch; teams submit an AI-use log showing what they checked','CO2, CO3'],
+ ['Module B: Blockchain and AR/VR','Unit 3','Blockchain fundamentals','Distributed ledger, blocks, decentralisation; why no single owner','A shared ledger lets strangers trust a record without a middleman','L','No','Interactive blockchain visual demo; AI explains it again with a kirana-shop example','CO1'],
+ ['Module B: Blockchain and AR/VR','Unit 3','Cryptography and consensus','Hashing, public and private keys, proof of work vs proof of stake','Cryptography makes records tamper-evident; consensus decides who adds the next block','P','Yes','Students hash their names online, change one letter and compare; AI checks their explanation of the result','CO1'],
+ ['Module B: Blockchain and AR/VR','Unit 3','Smart contracts','Self-executing agreements; a simple escrow or event-ticket contract on a free test network','Code can enforce the terms of a deal automatically','P','Yes','AI writes a beginner smart contract; students deploy it on a test network with free test coins and explain what it does','CO2'],
+ ['Module B: Blockchain and AR/VR','Unit 3','Financial services and digital identity','e-Rupee (CBDC), crypto, tokenisation, cross-border payments, DigiLocker and self-sovereign identity','Blockchain can change who verifies money and identity','L','No','AI-assisted comparison table of UPI, e-Rupee and crypto; students verify each row','CO2'],
+ ['Module B: Blockchain and AR/VR','Unit 3','Challenges, security and regulation','Scams and hacks, privacy, energy use, India\'s tax on virtual digital assets, RBI view, compliance','Blockchain is secure by design but surrounded by real risks and rules','P','Yes','Structured debate: "Should Indian businesses adopt blockchain now?" with AI research and a fact-check round','CO3'],
+ ['Module B: Blockchain and AR/VR','Unit 3','Blockchain use-case canvas','Supply-chain traceability (farm to shelf), certificates, land records; when NOT to use blockchain','Use blockchain only where many parties need one trusted record','P','Yes','Teams fill a use-case canvas; AI plays a sceptical investor and students defend their choice','CO4'],
+ ['Module B: Blockchain and AR/VR','Unit 4','AR and VR: concepts and differences','AR vs VR vs MR, headsets and smart glasses, historical development and current state','AR adds to the real world; VR replaces it','L','No','Students try a free web AR experience on their phones and classify five examples','CO1'],
+ ['Module B: Blockchain and AR/VR','Unit 4','AR/VR in marketing and customer experience','Virtual try-on (eyewear, beauty, furniture), virtual stores, immersive ads','Immersive try-before-you-buy reduces doubt and returns','P','Yes','Teardown of one Indian brand\'s AR feature; AI drafts a customer journey that students correct','CO2'],
+ ['Module B: Blockchain and AR/VR','Unit 4','Hands-on: build an AR product view','Free 3D and web AR tools; place a 3D product in the room through a phone camera','Non-coders can now build simple AR for a product','P','Yes','AI generates the 3D model or the embed code; students publish a phone-viewable AR product page','CO2'],
+ ['Module B: Blockchain and AR/VR','Unit 4','Training and development through immersive tech','VR safety training, soft-skill simulations, onboarding; measuring training ROI','Practice in VR is safer and cheaper for high-risk or rare situations','P','Yes','Students design a 5-minute VR training scenario for a role, with AI helping write the script and the scoring rubric','CO4'],
+ ['Module B: Blockchain and AR/VR','Unit 4','Limitations, advancements and integration','Cost, comfort, adoption, content; AI + AR convergence; fitting AR/VR into existing business processes','Value comes from fitting immersive tech into real workflows, not from the headset','L','No','AI helps build a readiness checklist that students apply to a chosen company','CO3, CO4'],
+ ['Module B: Blockchain and AR/VR','Mini project','Mini Project 2: Trust or Immersion','Teams choose blockchain (traceability or ticketing prototype) or AR/VR (try-on or training scenario) for a real brand; working prototype, risk list, 3-minute demo','Turning a technology into a working, risk-aware prototype','M','Yes','AI used to build and test; teams submit an AI-use log and a list of AI errors they caught','CO2, CO3'],
+ ['Capstone','Capstone','Capstone brief: Emerging Tech Strategy','Each team takes a real Indian company and proposes a strategy using at least 2 technologies from the course','A strategy must fit the company\'s goals, budget and people, not just the technology','P','Yes','AI used for company research; every figure must carry a checked source','CO3, CO4'],
+ ['Capstone','Capstone','Capstone build studio','Prototype, cost-benefit, adoption roadmap, risks and compliance, change-management plan','Planning and managing integration into business processes','P','Yes','AI critiques the draft roadmap; teams record which suggestions they accepted or rejected and why','CO4'],
+ ['Capstone','Capstone','Capstone demo day and peer review','5-minute pitch to a panel, live demo, peer marking against a rubric','Students can explain, defend and sell an emerging-tech strategy','M','Yes','AI-generated tough panel questions used in rehearsal','CO1–CO4']
+];
+const ET=ETM.map(r=>[r[1]==='Kick-off'||r[1]==='Mini project'||r[1]==='Capstone'?r[1]:r[1],r[2]]);
+const COS=['Explain the principles and parts of cloud, IoT, blockchain and AR/VR','Analyse how these technologies are applied in real business contexts','Evaluate strategic implications: challenges, risks and opportunities','Plan and manage integrating emerging technologies into business processes'];
+
+const SUBJ=[{k:'ds',n:'Data Science',s:DS,src:'from your Sem 2 sheet'},{k:'cl',n:'AI Creative Lab',s:CL,src:'from your Sem 2 sheet'},{k:'et',n:'Emerging Technologies and Applications',s:ET,src:'curriculum v1, waiting for your approval'}];
+const KRA=[
+ {g:'Curriculum delivery and planning',c:'var(--g1)',r:[['1a','Schedule progression',95,'%',.05,'auto'],['1b','Lesson plans 7 days prior (manager rating /5)',5,'',.05],['1c','Course progression',90,'%',.05,'auto'],['1d','Certifications',6,'',.05,'auto']]},
+ {g:'AI builds, projects and evaluations',c:'var(--g2)',r:[['2a','Students >75% in AI builds',90,'%',.1],['2b','Students >75% in AI assignments',90,'%',.1],['2c','Students >75% in practicals and internals',90,'%',.1]]},
+ {g:'Outcome',c:'var(--g3)',r:[['3a','Hackathons attended or won',5,'',.1],['3c','Faculty feedback (/5)',4,'',.1],['3d','Startups',3,'',.1]]},
+ {g:'Additional responsibility',c:'var(--g4)',r:[['4a','Creator Challenge views',12600000,'',.05],['4b','Paid internships',3,'',.05],['4c','Industry visits',2,'',.05],['4d','Student NPS',56,'%',.05]]}
+];
+
+let S={tasks:{},logs:{},certs:{},kra:{},snaps:{},notes:{},club:{},views:{},set:{start:'2027-02-01',perweek:'2',approved:{}}};
+let db=null,logtab='ds',curtab='et',loaded=false;
+
+$('today').textContent=now.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' · Applied AI, Stride School of Business';
+$('daysleft').textContent=Math.max(0,Math.round((new Date(2027,5,30)-parse(TODAY))/864e5));
+const monday=d=>{const x=new Date(d);x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
+const nextMon=ymd((()=>{const m=monday(now);m.setDate(m.getDate()+7);return m})());
+
+function syncState(ok,msg){const e=$('sync');if(!e)return;e.classList.toggle('err',!ok);e.querySelector('span').textContent=msg}
+let pendingW=0;function track(p){pendingW++;syncState(true,'Saving…');p.then(()=>{if(--pendingW===0)syncState(true,'Saved')}).catch(()=>{pendingW--;syncState(false,'Not saved: check connection')})}
+function save(col,id,val){if(db)track(db.doc(col+'/'+id).set(val))}
+function del(col,id){if(db)track(db.doc(col+'/'+id).delete())}
+
+// ---- routing
+const VIEWS=['today','planning','class-log','curriculum','certifications','exams','iic','creator-club','creator-challenge','research','kra'];
+function route(){const h=location.hash.slice(1);const v=VIEWS.includes(h)?h:'today';
+ document.querySelectorAll('.view').forEach(e=>e.hidden=e.dataset.view!==v);
+ document.querySelectorAll('#nav a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+ if(v==='kra')drawGrowth()}
+addEventListener('hashchange',route);
+
+// ---- tasks
+const SECN={exams:'Exams',iic:'IIC','creator-club':'Creator Club','creator-challenge':'Creator Challenge',research:'Research'};
+function taskRow(id,t,showSec){return `<div class="task ${t.done?'done':''}" data-id="${esc(id)}"><input type="checkbox" ${t.done?'checked':''} aria-label="Done"><span>${esc(t.t)}<small>${t.due?(t.due<TODAY&&!t.done?'Overdue · ':'Due ')+esc(fmt(t.due)):'No date'}${showSec&&SECN[t.sec]?' · '+esc(SECN[t.sec]):''}${t.src?' · '+esc(t.src):''}</small>${t.note?`<span class="tnote-prev">${esc(t.note)}</span>`:''}</span><span style="display:flex"><button class="nb ${t.note?'has':''}" aria-label="Note for this task" title="Add a note">✎</button><button class="x" aria-label="Delete">✕</button></span><div class="tnote"><textarea id="tn-${esc(id)}" placeholder="Note for this task: links, who to contact, next step">${esc(t.note||'')}</textarea></div></div>`}
+const byDue=(a,b)=>(a[1].done-b[1].done)||String(a[1].due||'9').localeCompare(String(b[1].due||'9'));
+function in7(d){if(!d)return false;return (parse(d)-parse(TODAY))/864e5<=7}
+function renderTasks(){
+ if(document.activeElement?.closest?.('.tasklist'))return;
+ if(typeof renderKPIs==='function'&&$('k-open'))try{renderKPIs()}catch{}
+ const all=Object.entries(S.tasks);
+ $('opentasks').textContent=all.filter(([,t])=>!t.done).length;
+ const today=all.filter(([,t])=>!SECN[t.sec]||(!t.done&&in7(t.due))).sort(byDue);
+ $('tasks').innerHTML=today.length?today.map(([id,t])=>taskRow(id,t,true)).join(''):'<p class="mut">Nothing due this week. Add a task above, or add an event from the list.</p>';
+ Object.keys(SECN).forEach(k=>{const el=$('tl-'+k);if(!el)return;const l=all.filter(([,t])=>t.sec===k).sort(byDue);const open=l.filter(([,t])=>!t.done).length;
+  el.innerHTML=l.length?`<p class="mut">${open} open · ${l.length-open} done</p>`+l.map(([id,t])=>taskRow(id,t,false)).join(''):'<p class="mut">No tasks yet.</p>'});
+}
+document.addEventListener('click',e=>{const row=e.target.closest('.tasklist .task');if(!row)return;const id=row.dataset.id;
+ if(e.target.matches('input[type=checkbox]')){S.tasks[id]={...S.tasks[id],done:e.target.checked};save('tasks',id,S.tasks[id]);e.target.blur();renderTasks()}
+ if(e.target.matches('.x')){delete S.tasks[id];del('tasks',id);e.target.blur();renderTasks()}
+ if(e.target.matches('.nb')){row.classList.toggle('open');if(row.classList.contains('open'))row.querySelector('textarea').focus()}});
+document.addEventListener('change',e=>{if(!e.target.matches('.tasklist .tnote textarea'))return;const id=e.target.closest('.task').dataset.id;S.tasks[id]={...S.tasks[id],note:e.target.value.trim()};save('tasks',id,S.tasks[id]);e.target.blur();renderTasks()});
+document.addEventListener('submit',e=>{const f=e.target.closest('form.tf');if(!f)return;e.preventDefault();const k=f.dataset.sec,t=$('tt-'+k).value.trim();if(!t)return;addTask(t,$('td-'+k).value,'',k);$('tt-'+k).value='';$('td-'+k).value=''});
+// notes pad
+let pt;$('pad').addEventListener('input',()=>{clearTimeout(pt);pt=setTimeout(()=>{save('settings','pad',{text:$('pad').value,at:new Date().toISOString()});$('padmsg').textContent='Saved.'},700)});
+$('padtasks').addEventListener('click',()=>{clearTimeout(pt);const lines=$('pad').value.split('\n').map(l=>l.replace(/^\s*[-*•\d.)]+\s*/,'').trim()).filter(Boolean);if(!lines.length){$('padmsg').textContent='Write at least one line first.';return}
+ lines.forEach(l=>{const m=l.match(/^(.*?)\s*@\s*(\d{4}-\d{2}-\d{2})$/);addTask(m?m[1]:l,m?m[2]:'','from notes')});
+ $('pad').value='';save('settings','pad',{text:'',at:new Date().toISOString()});$('padmsg').textContent=lines.length+(lines.length>1?' tasks':' task')+' added above.'});
+function addTask(t,due,src,sec){const id='t'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);S.tasks[id]={t,due:due||'',done:false,src:src||'',created:TODAY,sec:sec||''};save('tasks',id,S.tasks[id]);renderTasks()}
+$('taskform').addEventListener('submit',e=>{e.preventDefault();const t=$('tasktext').value.trim();if(!t)return;addTask(t,$('taskdue').value);$('tasktext').value='';$('taskdue').value=''});
+
+// ---- events
+$('events').innerHTML=EVENTS.map((v,i)=>`<div class="ev"><div><a href="${v.u}" target="_blank" rel="noopener">${esc(v.n)}</a><div class="dl">Register by ${esc(fmt(v.d))}${v.d<TODAY?' · closed':''}</div><div class="mut">${esc(v.w)}</div></div><button class="ghost" data-i="${i}">Add to tasks</button></div>`).join('');
+$('events').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;const v=EVENTS[b.dataset.i];addTask('Share with students: '+v.n,v.d,'student event');b.textContent='Added';b.disabled=true});
+
+// ---- progression
+function planned(subj){const st=S.set.start;if(!st)return 0;const weeks=(parse(TODAY)-parse(st))/(7*864e5);if(weeks<0)return 0;return Math.min(subj.s.length,Math.floor(weeks*Number(S.set.perweek||2)))}
+function stats(subj){let done=0,part=0,miss=0;subj.s.forEach((_,i)=>{const l=S.logs[subj.k+'-'+i];if(!l)return;if(l.st==='done')done++;else if(l.st==='part')part++;else if(l.st==='miss')miss++});const taken=done+part,cov=done+part*.5,pl=planned(subj);return{done,part,miss,taken,cov,pl,sched:pl?taken/pl*100:null,course:pl?cov/pl*100:null,tot:subj.s.length}}
+function renderSubj(){
+ const al=[];
+ $('subjcards').innerHTML=SUBJ.map(s=>{const t=stats(s);const pct=t.course==null?0:Math.min(100,t.course);
+  if(t.course!=null){if(t.course<90)al.push(`<div class="alert bad">${esc(s.n)} is at ${t.course.toFixed(0)}% of plan (${t.cov} of ${t.pl} sessions). Catch up by merging the next two short topics, or ask me to find a free slot on your calendar.</div>`);else if(t.course>110)al.push(`<div class="alert bad">${esc(s.n)} is running ahead at ${t.course.toFixed(0)}%. Slow down with a practice or project session so the course stays within 110%.</div>`)}
+  return `<div class="sc"><div class="mut">${esc(s.n)}</div><b>${t.course==null?'Not started':t.course.toFixed(0)+'%'}</b><div class="bar"><i style="width:${pct}%"></i></div><div class="mut">${t.taken} of ${t.tot} sessions taken · ${t.pl} planned by today<br>${esc(s.src)}</div></div>`}).join('');
+ const any=SUBJ.some(s=>planned(s)>0);
+ $('alerts').innerHTML=al.join('')||(any?'<div class="alert good">All three courses are within 90–110% of plan.</div>':`<div class="alert good">Semester starts ${esc(fmt(S.set.start))} (tentative). Progress tracking begins then.</div>`);
+}
+
+// ---- approval gate + notes
+function renderGate(){const ap=S.set.approved||{};
+ $('gate').innerHTML=SUBJ.map(s=>`<div>${ap[s.k]?`<span>${esc(s.n)}</span><span class="pill" style="color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)">Session plan approved ${esc(fmt(ap[s.k]))}</span>`:`<span>${esc(s.n)}: <b>waiting for your go-ahead</b> before the session-by-session plan is built</span><button class="ghost" data-k="${s.k}">Approve</button>`}</div>`).join('')}
+$('gate').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;S.set.approved={...(S.set.approved||{}),[b.dataset.k]:TODAY};save('settings','main',S.set);renderGate();renderCur()});
+$('wedlabel').textContent='Wednesday notes for the week of '+fmt(nextMon);
+let nt;$('wednotes').addEventListener('input',()=>{clearTimeout(nt);nt=setTimeout(()=>{S.notes[nextMon]={text:$('wednotes').value,at:new Date().toISOString()};save('weeknotes',nextMon,S.notes[nextMon]);$('wedsaved').textContent='Saved. These notes feed the Thursday drafts.'},700)});
+
+// ---- class log
+function tabsHTML(cur){return SUBJ.map(s=>`<button aria-pressed="${s.k===cur}" data-k="${s.k}">${esc(s.n)}</button>`).join('')}
+function renderLogTabs(){$('logtabs').innerHTML=tabsHTML(logtab)}
+$('logtabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;logtab=b.dataset.k;renderLogTabs();renderLog()});
+function renderLog(){const s=SUBJ.find(x=>x.k===logtab);
+ $('log').innerHTML=s.s.map(([m,t],i)=>{const id=s.k+'-'+i,l=S.logs[id]||{};return `<div class="log" data-id="${id}"><span class="n">${i+1}</span><span>${esc(t)}<div class="mod">${esc(m)}${l.date?' · logged '+esc(fmt(l.date)):''}</div></span><div class="seg">${[['done','Done'],['part','Partly'],['miss','Missed']].map(([k,v])=>`<button data-s="${k}" class="${l.st===k?'on':''}">${v}</button>`).join('')}</div><input id="note-${id}" value="${esc(l.note||'')}" placeholder="What happened in class" aria-label="Class note"></div>`}).join('')}
+$('log').addEventListener('click',e=>{const b=e.target.closest('.seg button');if(!b)return;const id=b.closest('.log').dataset.id;const cur=S.logs[id]||{};const st=cur.st===b.dataset.s?'':b.dataset.s;S.logs[id]={...cur,st,date:TODAY};save('logs',id,S.logs[id]);renderLog();refreshAll()});
+$('log').addEventListener('change',e=>{if(!e.target.matches('input'))return;const id=e.target.closest('.log').dataset.id;S.logs[id]={...(S.logs[id]||{}),note:e.target.value,noteAt:TODAY};save('logs',id,S.logs[id])});
+
+// ---- curriculum
+function renderCurTabs(){$('curtabs').innerHTML=tabsHTML(curtab)}
+$('curtabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;curtab=b.dataset.k;renderCurTabs();renderCur()});
+function etTSV(){const h=['Session','Module','Unit','Topic','Sub-topic','Concept','Type','Lectures Required','Assignment Yes/No','AI element integrated?','Course outcome'];
+ return [h.join('\t')].concat(ETM.map((r,i)=>[i+1,r[0],r[1],r[2],r[3],r[4],{L:'Lecture',P:'Practical',M:'Project'}[r[5]],1,r[6],r[7],r[8]].join('\t'))).join('\n')}
+function renderCur(){
+ const s=SUBJ.find(x=>x.k===curtab);
+ if(curtab!=='et'){
+  const mods={};s.s.forEach(([m])=>mods[m]=(mods[m]||0)+1);
+  $('curbody').innerHTML=`<h2>${esc(s.n)}</h2><p class="mut">${s.s.length} sessions, taken from your Semester 2 subjects sheet. Sub-topics, concepts and AI activities stay in that sheet.</p><div class="mods">${Object.entries(mods).map(([m,n])=>`<div class="modrow"><span>${esc(m)}</span><div class="tr"><i style="width:${n/s.s.length*100}%;background:var(--g2)"></i></div><b>${n}</b></div>`).join('')}</div><div class="scroll"><table class="cur stack"><thead><tr><th>#</th><th>Module</th><th>Topic</th></tr></thead><tbody>${s.s.map(([m,t],i)=>`<tr${/mini|capstone|showcase|assessment/i.test(t+m)?' class="proj"':''}><td>${i+1}</td><td>${esc(m)}</td><td>${esc(t)}</td></tr>`).join('')}</tbody></table></div>`;return}
+ const cnt={L:0,P:0,M:0};ETM.forEach(r=>cnt[r[5]]++);
+ const mods={};ETM.forEach(r=>{const k=r[0];mods[k]=(mods[k]||0)+1});
+ const ap=(S.set.approved||{}).et;
+ let last='';
+ const rows=ETM.map((r,i)=>{let g='';if(r[0]!==last){last=r[0];g=`<tr class="grp"><td colspan="7">${esc(r[0])}</td></tr>`}
+  return g+`<tr${r[5]==='M'?' class="proj"':''}><td>${i+1}</td><td><span class="ty ${r[5]}">${{L:'Lecture',P:'Practical',M:'Project'}[r[5]]}</span><div class="mut" style="margin-top:4px">${esc(r[1])}</div></td><td><b>${esc(r[2])}</b><div class="mut">${esc(r[3])}</div></td><td>${esc(r[4])}</td><td>${esc(r[6])}</td><td>${esc(r[7])}</td><td>${esc(r[8])}</td></tr>`}).join('');
+ $('curbody').innerHTML=`<div class="cur-head"><div>
+  <span class="pill">SEC201 · 1L : 0T : 2P · 2 credits</span>
+  <h2 style="margin-top:10px">Emerging Technologies and Applications</h2>
+  <p class="mut" style="margin-top:8px">Built from the CCSU syllabus: cloud, IoT and Industry 4.0, blockchain, AR/VR. Practical-first for non-coders, every tool free with no card, and 2 mini projects plus a capstone, as Stride requires.</p>
+  <div class="facts"><div><b>${ETM.length}</b><span class="mut">sessions</span></div><div><b>${cnt.L}</b><span class="mut">lectures</span></div><div><b>${cnt.P}</b><span class="mut">practicals</span></div><div><b>${cnt.M}</b><span class="mut">project days</span></div></div>
+  <div class="mut" style="margin-top:14px">Lecture : practical mix (syllabus asks for 1 : 2)</div>
+  <div class="mix"><i style="width:${cnt.L/ETM.length*100}%;background:var(--g2)"></i><i style="width:${cnt.P/ETM.length*100}%;background:var(--ok)"></i><i style="width:${cnt.M/ETM.length*100}%;background:var(--acc)"></i></div>
+  <div class="mods">${Object.entries(mods).map(([m,n])=>`<div class="modrow"><span>${esc(m.replace('Module ','Mod. '))}</span><div class="tr"><i style="width:${n/ETM.length*100}%;background:var(--g2)"></i></div><b>${n}</b></div>`).join('')}</div>
+ </div><div>
+  <h3>Course outcomes</h3><ol class="cos">${COS.map(c=>`<li>${esc(c)}</li>`).join('')}</ol>
+  <div class="gate" style="margin-top:16px"><div>${ap?`<span class="pill" style="color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)">Approved ${esc(fmt(ap))}</span>`:`<span><b>Draft v1.</b> Approve it and I'll build the session-by-session plans.</span><button class="ghost" id="etapprove">Approve curriculum</button>`}</div></div>
+  <div class="tools"><button class="ghost" id="etcopy">Copy as table</button><span class="mut" id="etcopied" style="align-self:center">Pastes straight into Google Sheets or Excel</span></div>
+ </div></div>
+ <div class="scroll" style="margin-top:18px"><table class="cur stack"><thead><tr><th>#</th><th>Type</th><th>Topic and sub-topics</th><th>Concept</th><th>Assignment</th><th>AI element</th><th>CO</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+$('curbody').addEventListener('click',async e=>{
+ if(e.target.id==='etcopy'){try{await navigator.clipboard.writeText(etTSV());$('etcopied').textContent='Copied. Paste into a sheet.'}catch{$('etcopied').textContent='Copy was blocked here. Ask me for the Google Sheet instead.'}}
+ if(e.target.id==='etapprove'){S.set.approved={...(S.set.approved||{}),et:TODAY};save('settings','main',S.set);renderGate();renderCur()}
+});
+
+// ---- certs
+function renderCerts(){const done=Object.values(S.certs).filter(c=>c.st==='done').length;$('certcount').textContent=done;
+ $('certs').innerHTML=CERTS.map(c=>{const st=(S.certs[c.id]||{}).st||'';return `<div class="cert"><div><a href="${c.u}" target="_blank" rel="noopener">${esc(c.n)}</a><div class="mut">${esc(c.p)}</div></div><select data-id="${c.id}" aria-label="Status for ${esc(c.n)}"><option value="" ${!st?'selected':''}>Not chosen</option><option value="picked" ${st==='picked'?'selected':''}>Chosen, in progress</option><option value="done" ${st==='done'?'selected':''}>Certificate earned</option></select></div>`}).join('')}
+$('certs').addEventListener('change',e=>{const id=e.target.dataset.id;S.certs[id]={st:e.target.value,date:TODAY};save('certs',id,S.certs[id]);refreshAll()});
+
+// ---- KRA
+function autoVal(id){
+ if(id==='1d')return Object.values(S.certs).filter(c=>c.st==='done').length;
+ const st=SUBJ.map(stats).filter(t=>t.pl>0);if(!st.length)return null;
+ if(id==='1a')return Math.round(st.reduce((a,t)=>a+t.sched,0)/st.length);
+ if(id==='1c')return Math.round(st.reduce((a,t)=>a+t.course,0)/st.length);
+}
+function achieved(r,v){if(v==null||v==='')return 0;v=Number(v);if(r[0]==='1c')return v>=90&&v<=110?1:(v<90?Math.max(0,v/90):110/v);return Math.max(0,Math.min(v/r[2],1))}
+function kraState(){let tot=0;const by=KRA.map(g=>{let s=0;g.r.forEach(r=>{const v=r[5]?autoVal(r[0]):S.kra[r[0]]?.v;s+=achieved(r,v)*r[4]});tot+=s;return s});return{tot,by}}
+function renderKRA(){
+ $('kra').innerHTML=KRA.map(g=>`<tr class="grp"><td colspan="6"><i style="display:inline-block;width:12px;height:12px;border-radius:3px;background:${g.c};margin-right:8px"></i>${esc(g.g)}</td></tr>`+g.r.map(r=>{const auto=!!r[5];const v=auto?autoVal(r[0]):S.kra[r[0]]?.v;const a=achieved(r,v);return `<tr><td>${r[0]}</td><td>${esc(r[1])}</td><td>${r[2].toLocaleString('en-IN')}${r[3]}</td><td>${auto?`<span class="pill">auto</span> ${v==null?'–':esc(v)}${r[3]}`:`<input id="kra-${r[0]}" type="number" inputmode="decimal" data-id="${r[0]}" value="${v??''}" aria-label="Actual for ${r[0]}">`}</td><td>${Math.round(a*100)}%</td><td>${(a*r[4]*100).toFixed(1)}</td></tr>`}).join('')).join('');
+}
+$('kra').addEventListener('change',e=>{const id=e.target.dataset.id;if(!id)return;const v=e.target.value===''?null:Number(e.target.value);S.kra[id]={v};save('kra',id,S.kra[id]);refreshAll()});
+function arc(cx,cy,r,a0,a1){const p=a=>[cx+r*Math.sin(a),cy-r*Math.cos(a)];const[x0,y0]=p(a0),[x1,y1]=p(a1);return `M${cx} ${cy}L${x0} ${y0}A${r} ${r} 0 ${a1-a0>Math.PI?1:0} 1 ${x1} ${y1}Z`}
+function renderPie(){
+ const{tot,by}=kraState();$('score').textContent=(tot*100).toFixed(1)+'%';
+ let a=0,out='';const parts=by.map((v,i)=>({v,c:KRA[i].c})).concat([{v:Math.max(0,1-tot),c:'rgba(255,255,255,.16)'}]);
+ parts.forEach(p=>{if(p.v<=0)return;const a1=a+p.v*2*Math.PI;out+=p.v>=.9999?`<circle cx="100" cy="100" r="92" fill="${p.c}"/>`:`<path d="${arc(100,100,92,a,a1)}" fill="${p.c}"/>`;a=a1});
+ out+=`<circle cx="100" cy="100" r="58" fill="#3b0d6e"/><text x="100" y="98" text-anchor="middle" fill="#fff" font-family="Outfit" font-weight="800" font-size="30">${(tot*100).toFixed(0)}%</text><text x="100" y="120" text-anchor="middle" fill="#e9d5ff" font-size="12">of 100% earned</text>`;
+ $('pie').innerHTML=out;
+ $('leg').innerHTML=KRA.map((g,i)=>{const w=g.r.reduce((s,r)=>s+r[4],0);return `<div><span><i style="background:${g.c}"></i>${esc(g.g)}</span><b>${(by[i]*100).toFixed(1)} / ${(w*100).toFixed(0)}</b></div>`}).join('')+`<div><span><i style="background:rgba(255,255,255,.16)"></i>Still to earn</span><b>${(Math.max(0,1-tot)*100).toFixed(1)}</b></div>`;
+ const pct=+(tot*100).toFixed(1);
+ if(db&&loaded&&S.snaps[TODAY]?.s!==pct){S.snaps[TODAY]={s:pct};save('snaps',TODAY,S.snaps[TODAY])}
+ drawGrowth();
+}
+const gro=new ResizeObserver(()=>drawGrowth());gro.observe($('growth'));
+function drawGrowth(){const svg=$('growth'),w=svg.clientWidth||300,h=80;svg.setAttribute('viewBox',`0 0 ${w} ${h}`);
+ const pts=Object.entries(S.snaps).sort((a,b)=>a[0].localeCompare(b[0])).map(([d,v])=>v.s);
+ if(pts.length<2){svg.innerHTML=`<text x="0" y="44" fill="#e9d5ff" font-size="13">Growth line starts after day 2</text>`;return}
+ const xs=i=>8+i*(w-16)/(pts.length-1),ys=v=>h-8-(v/100)*(h-16);
+ svg.innerHTML=`<polyline fill="none" stroke="#f9a8d4" stroke-width="3" points="${pts.map((v,i)=>xs(i)+','+ys(v)).join(' ')}"/><circle cx="${xs(pts.length-1)}" cy="${ys(pts.at(-1))}" r="4.5" fill="#fff"/>`}
+
+// ---- role plans
+const PLANS={
+ exams:{role:'You set the AI subject\'s external exam for Stride and later the Sem 2 internals. The exam must cover the syllabus fairly, match the marks pattern, and come with a key so any examiner marks it the same way.',
+  first:'Due Tuesday 22 Dec: the AI external exam paper, with answer key and marking scheme.',
+  steps:[['Get the pattern','Ask Stride for the external exam pattern: total marks, duration, sections, question types and units covered.'],['Make a blueprint','A table of units against marks and difficulty (remember, apply, analyse), so no unit is over- or under-tested.'],['Write the questions','A question bank first, then two paper sets from it. Keep case-based questions for AI fluency, since BBA students are non-coders.'],['Key and rubric','Model answers for short questions and a rubric for long and case questions.'],['Check and submit','Re-read for errors and overlap with internals, format in Stride\'s template, submit, then add it to the faculty dashboard under externals.']],
+  need:['Exam pattern from Stride','Syllabus and unit weights','Stride paper template','Previous internals (to avoid repeats)','Faculty dashboard access']},
+ iic:{role:'As an Innovation Ambassador you mentor student innovators in Stride\'s IIC, act as a resource person, spread innovation and startup culture, and bring in government funding by moving student ideas towards prototypes and funded schemes.',
+  first:'Find out where Stride\'s IIC stands: is it registered, what is its star rating, who are the president and convenor, and who holds the IIC portal and YUKTI logins. Everything else depends on this.',
+  steps:[['Set up the base','Get IIC portal and YUKTI access, download the IIC annual activity calendar and note the quarterly reporting needs (at least 3 activities a quarter).'],['Build the student idea dashboard','A place where students register an idea, team, stage (idea, proof of concept, prototype, startup), mentor and documents. Verified entries are then pushed to YUKTI.'],['Fill the pipeline','Idea competition, IPR workshop, startup talks and hackathons. These also count towards your KRA hackathon and startup goals.'],['Match ideas to funding','Shortlist schemes for each idea: NIDHI-PRAYAS for idea to prototype, Startup India Seed Fund through an incubator, PRISM, and the YUKTI Innovation Challenge for stronger prototypes.'],['Apply, track and report','Prepare proposals, track each application, and report every activity on the IIC portal so it counts towards the star rating.']],
+  need:['IIC portal login','YUKTI access','IIC activity calendar','List of student teams','Mentor and incubator contacts','Proposal and budget template','Student idea dashboard (to build)']},
+ 'creator-club':{role:'As Creator Club mentor you make sure every member creates and uploads to Instagram consistently: 2 posts a week, every week. Your job is the system, the nudges and the feedback, not making the content.',
+  first:'Make the roster with every member\'s Instagram handle and fix two posting days, for example Monday and Thursday.',
+  steps:[['Roster and rhythm','Add every member below, fix the two posting days and set up a WhatsApp group for nudges.'],['Content calendar','A 4-week calendar with weekly themes (campus life, AI tips, trends, behind the scenes) so nobody starts from a blank page.'],['Content kit','Hook and caption templates, a Canva kit and AI prompts for scripts. This matches what AI Creative Lab teaches.'],['Check twice a week','Tick posts on the tracker every Tuesday and Friday. Nudge anyone below 2 by the weekend.'],['Review and reward','Every month, share the top posts and why they worked, and name a creator of the month.']],
+  need:['Member list and handles','Posting days','WhatsApp group','Content calendar','Canva and AI prompt kit','This tracker']},
+ 'creator-challenge':{role:'You lead Stride\'s Creator Challenge across campuses and are accountable for the views target: 12M as given to you (12.6M in your KRA sheet, so the tracker aims at 12.6M). You set the structure, the weekly targets, the tracking and the growth tactics.',
+  first:'Confirm the rules, teams and target, then set up one place where every challenge video link and its views are logged each week.',
+  steps:[['Rules and teams','Teams, platforms that count (Instagram, YouTube Shorts), what counts as a view, and the end date.'],['Tracking','A video-link form for teams and a weekly views log. Log the total here every Monday and post a leaderboard.'],['Content engine','At least 3 reels a week per team; trend-jacking, strong hooks in the first 2 seconds, and cross-posting every reel to YouTube Shorts.'],['Amplify','Collab posts with Stride\'s main handle, alumni and campus events, and the best-performing creators coaching others.'],['Review weekly','Check which formats get views and double down. If you fall behind the target path, add more teams or posts.']],
+  need:['Rules document','Team list','Video-link form','Weekly views log (below)','Stride main handle access','Leaderboard post template']},
+ research:{role:'Submit your own paper to IC5\'27 (International Conference on Cognitive Computing and Contextual Cybernetics, 20–21 Feb 2027, hybrid; Scopus-indexed proceedings through COPAL Publishing) and push colleagues and students to submit too.',
+  first:'Pick a topic that fits a track and submit the abstract by 25 December.',
+  steps:[['Share the call','Send the conference link to colleagues, research scholars and students today.'],['Pick a topic and track','Tracks include cognitive computing and AI, data science and analytics, and emerging technologies and applications. Your AI fluency work with non-coder BBA students, or AI-built learning apps, fits well.'],['Abstract by 25 Dec','Problem, method, expected results and contribution in about 250 words.'],['Full paper by 11 Jan','Write it in the conference template and submit it through Microsoft CMT.'],['Register and present','Acceptance comes 8 Feb; register and send the camera-ready copy by 15 Feb, then present on 20–21 Feb.']],
+  need:['Conference template (check site)','Microsoft CMT account','Data from your classes','Reference manager','Registration fee details (not listed yet)']}
+};
+function renderPlans(){Object.entries(PLANS).forEach(([k,p])=>{const el=$('plan-'+k);if(!el)return;
+ el.innerHTML=`<p style="margin-top:8px">${esc(p.role)}</p><div class="first"><b>First responsibility</b><br>${esc(p.first)}</div><h3>Step by step</h3><ol class="steps">${p.steps.map(([a,b])=>`<li><b>${esc(a)}</b>${esc(b)}</li>`).join('')}</ol><h3>What you will need</h3><div class="need">${p.need.map(n=>`<span>${esc(n)}</span>`).join('')}</div>`})}
+function dates(el,arr){$(el).innerHTML=arr.map(([d,t])=>`<div class="${d<TODAY?'past':''}"><b>${esc(fmt(d))}</b><span>${esc(t)}</span></div>`).join('')}
+dates('tl-dates-research',[['2026-12-25','Abstract submission'],['2027-01-11','Full paper submission'],['2027-02-08','Acceptance notification'],['2027-02-15','Registration and camera-ready'],['2027-02-20','Conference, 20–21 Feb (hybrid)']]);
+dates('tl-dates-exams',[['2026-12-22','AI external exam due (Tuesday)'],['2027-02-01','Sem 2 starts (tentative): plan internals']]);
+dates('club-rhythm',[['','Mon: post 1 day'],['','Tue: check post 1, nudge'],['','Thu: post 2 day'],['','Fri: check post 2, nudge'],['','Last Fri of month: review and creator of the month']]);
+document.querySelectorAll('#club-rhythm b').forEach((b,i)=>b.textContent=['Mon','Tue','Thu','Fri','Monthly'][i]);
+$('iic-links').innerHTML=[
+ ['IIC portal (MoE\'s Innovation Cell)','Council setup, activity reports, star rating','https://iic.mic.gov.in/'],
+ ['YUKTI innovation repository','Students\' ideas, prototypes and startups are registered here through the IIC','https://yukti.mic.gov.in/'],
+ ['NIDHI-PRAYAS (DST)','Grant to turn an idea into a prototype, through PRAYAS centres','https://nidhi.dst.gov.in/prayas2-0/'],
+ ['Startup India schemes playbook','65+ central schemes, incl. the Seed Fund through incubators','https://www.startupindia.gov.in/content/dam/startupindia/homebanners/Startup-Schemes-Playbook-June-2026.pdf'],
+ ['PRISM (DSIR)','Support for proof of concept, prototypes and models','https://www.myscheme.gov.in/hi/schemes/prism-c1-pcpm']
+].map(([n,d,u])=>`<a href="${u}" target="_blank" rel="noopener">${esc(n)}<span>${esc(d)}</span></a>`).join('');
+
+// ---- creator club tracker
+const thisMon=ymd(monday(now));
+function wkBack(n){const m=monday(now);m.setDate(m.getDate()-7*n);return ymd(m)}
+$('clubwk').textContent='week of '+fmt(thisMon);
+function renderClub(){const l=Object.entries(S.club).sort((a,b)=>String(a[1].name).localeCompare(String(b[1].name)));
+ const ok=l.filter(([,m])=>(m.wk?.[thisMon]||0)>=2).length;
+ $('clubsum').textContent=l.length?`${ok} of ${l.length} members have posted twice this week. Dots show the last 4 weeks: green = 2 posts, amber = 1.`:'Add your club members to start tracking.';
+ $('clublist').innerHTML=l.map(([id,m])=>{const n=m.wk?.[thisMon]||0;return `<div class="mem" data-id="${esc(id)}"><span>${esc(m.name)}<small>${esc(m.handle||'')}</small></span><span class="dots" title="Last 4 weeks">${[3,2,1,0].map(b=>{const c=m.wk?.[wkBack(b)]||0;return `<i class="${c>=2?'ok':c===1?'half':''}"></i>`}).join('')}</span><span class="seg">${[0,1,2].map(v=>`<button data-v="${v}" class="${n===v?'on':''}" data-s="${v===2?'done':v===1?'part':'miss'}" aria-label="${v} posts this week">${v}</button>`).join('')}<button class="x ghost" data-del="1" aria-label="Remove member" style="min-height:40px">✕</button></span></div>`}).join('')}
+$('clubform').addEventListener('submit',e=>{e.preventDefault();const n=$('clubname').value.trim();if(!n)return;const id='m'+Date.now().toString(36);S.club[id]={name:n,handle:$('clubhandle').value.trim(),wk:{}};save('club',id,S.club[id]);$('clubname').value='';$('clubhandle').value='';renderClub()});
+$('clublist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const id=b.closest('.mem').dataset.id;
+ if(b.dataset.del){delete S.club[id];del('club',id);renderClub();return}
+ const m=S.club[id];S.club[id]={...m,wk:{...(m.wk||{}),[thisMon]:Number(b.dataset.v)}};save('club',id,S.club[id]);renderClub()});
+
+// ---- creator challenge views
+const VT=12600000,VSTART='2026-12-17',VEND='2027-06-30';
+$('vdate').value=TODAY;
+dates('cc-miles',[['2027-01-31','1.5M views'],['2027-02-28','3.5M views'],['2027-03-31','6M views'],['2027-04-30','8.5M views'],['2027-05-31','10.8M views'],['2027-06-30','12.6M views (KRA target)']]);
+function renderViews(){const pts=Object.entries(S.views).map(([d,v])=>[d,Number(v.v)||0]).sort((a,b)=>a[0].localeCompare(b[0]));
+ const last=pts.at(-1)?.[1]||0;$('vtotal').textContent=last.toLocaleString('en-IN');$('vbar').style.width=Math.min(100,last/VT*100)+'%';
+ const wl=Math.max(1,(parse(VEND)-parse(TODAY))/(7*864e5));const need=Math.max(0,VT-last)/wl;
+ $('vsub').textContent=`${(last/VT*100).toFixed(1)}% of 12.6M. To finish by 30 Jun you need about ${Math.round(need).toLocaleString('en-IN')} new views a week (${Math.round(need/7).toLocaleString('en-IN')} a day).`;
+ drawViews(pts)}
+function drawViews(pts){const svg=$('vchart'),w=svg.clientWidth||400,h=200,L=8,R=8,T=10,B=22;svg.setAttribute('viewBox',`0 0 ${w} ${h}`);
+ const t0=parse(VSTART),t1=parse(VEND),X=d=>L+(parse(d)-t0)/(t1-t0)*(w-L-R),Y=v=>h-B-(v/VT)*(h-T-B);
+ let o=`<line x1="${X(VSTART)}" y1="${Y(0)}" x2="${X(VEND)}" y2="${Y(VT)}" stroke="var(--mut)" stroke-dasharray="5 5" stroke-width="2"/><line x1="${L}" y1="${h-B}" x2="${w-R}" y2="${h-B}" stroke="var(--line)"/>`;
+ ['2027-01-01','2027-03-01','2027-05-01'].forEach(d=>o+=`<text x="${X(d)}" y="${h-6}" font-size="11" fill="var(--mut)" text-anchor="middle">${fmt(d)}</text>`);
+ o+=`<text x="${w-R}" y="${Y(VT)+14}" font-size="11" fill="var(--mut)" text-anchor="end">12.6M</text>`;
+ if(pts.length)o+=`<polyline fill="none" stroke="var(--acc)" stroke-width="3" points="${pts.map(([d,v])=>X(d)+','+Y(v)).join(' ')}"/>`+pts.map(([d,v])=>`<circle cx="${X(d)}" cy="${Y(v)}" r="4" fill="var(--acc)"/>`).join('');
+ svg.innerHTML=o}
+const vro=new ResizeObserver(()=>renderViews());vro.observe($('vchart'));
+$('vform').addEventListener('submit',e=>{e.preventDefault();const d=$('vdate').value,v=Number($('vval').value);if(!d||!(v>=0))return;S.views[d]={v};save('views',d,S.views[d]);
+ S.kra['4a']={v};save('kra','4a',S.kra['4a']);$('vval').value='';renderViews();refreshAll()});
+
+function renderKPIs(){const all=Object.values(S.tasks),open=all.filter(t=>!t.done);
+ const over=open.filter(t=>t.due&&t.due<TODAY).length,wk=open.filter(t=>t.due&&t.due>=TODAY&&in7(t.due)).length;
+ $('k-week').textContent=wk;$('k-over').textContent=over+' overdue';$('k-open').textContent=open.length;$('k-done').textContent=(all.length-open.length)+' done';
+ const tot=kraState().tot*100;$('k-kra').textContent=tot.toFixed(1)+'%';$('k-kra-bar').style.width=Math.min(100,tot)+'%';
+ const pts=Object.entries(S.views).sort((a,b)=>a[0].localeCompare(b[0]));const v=Number(pts.at(-1)?.[1]?.v)||0;
+ $('k-views').textContent=v>=1e6?(v/1e6).toFixed(2)+'M':v>=1e3?(v/1e3).toFixed(1)+'K':String(v);$('k-views-bar').style.width=Math.min(100,v/VT*100)+'%'}
+{const h=now.getHours();$('greet').textContent=(h<12?'Good morning':h<17?'Good afternoon':'Good evening')+', Abhi'}
+function refreshAll(){renderKPIs();renderSubj();renderKRA();renderPie();renderCerts()}
+$('start').addEventListener('change',()=>{S.set.start=$('start').value;save('settings','main',S.set);refreshAll()});
+$('perweek').addEventListener('change',()=>{S.set.perweek=$('perweek').value;save('settings','main',S.set);refreshAll()});
+function applySettings(){$('start').value=S.set.start||'';$('perweek').value=S.set.perweek||'2';const n=S.notes[nextMon];if(n&&document.activeElement!==$('wednotes'))$('wednotes').value=n.text||''}
+
+route();renderPlans();renderClub();renderViews();renderLogTabs();renderLog();renderCurTabs();renderCur();renderGate();applySettings();refreshAll();renderTasks();
+
+const SB_URL='https://tuhrpfwjiskcuenyapbn.supabase.co',SB_KEY='sb_publishable_S7dNqT4elc7vnvNqnrDi9Q_IU45R3hs',OWNER='abhi.jain@strideschool.ai';
+const COLS=['tasks','logs','certs','kra','snaps','weeknotes','settings','club','views'];
+function onCol(c,m){
+ if(c==='settings'){if(m.main)S.set={...S.set,...m.main};if(m.pad&&document.activeElement!==$('pad'))$('pad').value=m.pad.text||''}else if(c==='weeknotes')S.notes=m;else S[c]=m;
+ if(c==='tasks')renderTasks();else if(c==='club')renderClub();else if(c==='views'){renderViews();renderKPIs()}else if(c==='logs'){if(!document.activeElement?.closest?.('#log'))renderLog();refreshAll()}else if(c==='settings'){applySettings();renderGate();renderCur();refreshAll()}else if(c==='weeknotes')applySettings();else refreshAll()}
+// Supabase adapter with the same doc/collection shape
+function sbDB(client,email){
+ return{doc(path){const[c,id]=path.split('/');return{
+   set:v=>client.from('docs').upsert({owner:email,collection:c,id,data:v,updated_at:new Date().toISOString()},{onConflict:'owner,collection,id'}).then(r=>{if(r.error)throw r.error}),
+   delete:()=>client.from('docs').delete().eq('collection',c).eq('id',id).then(r=>{if(r.error)throw r.error})}}}}
+async function sbLoad(client){const{data,error}=await client.from('docs').select('collection,id,data');if(error)throw error;
+ const by={};COLS.forEach(c=>by[c]={});(data||[]).forEach(r=>{(by[r.collection]||(by[r.collection]={}))[r.id]=r.data});COLS.forEach(c=>onCol(c,by[c]));loaded=true}
+function loadScript(src){return new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=no;document.head.appendChild(e)})}
+async function startSupabase(){
+ try{await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js')}catch{syncState(false,'Could not load Supabase');return}
+ const client=window.supabase.createClient(SB_URL,SB_KEY);
+ const go=async sess=>{$('login').hidden=true;db=sbDB(client,sess.user.email);syncState(true,'Loading…');
+  try{await sbLoad(client);syncState(true,'Synced with Supabase')}catch(e){syncState(false,'Could not load data')}
+  addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!pendingW)sbLoad(client).catch(()=>{})})};
+ const{data:{session}}=await client.auth.getSession();
+ if(session)return go(session);
+ $('login').hidden=false;$('lemail').value=OWNER;
+ const msg=t=>$('lmsg').textContent=t;
+ $('lform').addEventListener('submit',async e=>{e.preventDefault();msg('Signing in…');
+  const{data,error}=await client.auth.signInWithPassword({email:$('lemail').value.trim(),password:$('lpass').value});
+  if(error){msg(error.message==='Email not confirmed'?'Confirm your email first: open the link Supabase sent you.':'Could not sign in: '+error.message);return}
+  go(data.session)});
+ $('lsignup').addEventListener('click',async()=>{const pw=$('lpass').value;if(pw.length<8){msg('Choose a password of at least 8 characters.');return}msg('Creating account…');
+  const{data,error}=await client.auth.signUp({email:$('lemail').value.trim(),password:pw,options:{emailRedirectTo:location.origin}});
+  if(error){msg('Could not create account: '+error.message);return}
+  if(data.session)go(data.session);else msg('Account created. Open the confirmation email, then sign in here.')});
+ $('signout').addEventListener('click',async()=>{await client.auth.signOut();location.reload()})}
+const T=setTimeout(()=>{if(!loaded)syncState(false,'Still connecting…')},10000);
+(async()=>{
+ if(!window.claude){$('signout').hidden=false;startSupabase();return}
+ db=await window.claude.use('db');if(!db){clearTimeout(T);syncState(false,'Saving unavailable here');return}
+ let pend=COLS.length;const seen=new Set();
+ COLS.forEach(c=>db.collection(c).onSnapshot(snap=>{const m={};snap.docs.forEach(d=>m[d.id]=d.data());
+  if(!snap.metadata?.fromCache&&!seen.has(c)){seen.add(c);if(--pend===0){loaded=true;clearTimeout(T)}}
+  onCol(c,m)},()=>{clearTimeout(T);syncState(false,'Could not load data')}))})();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('#tasktext,#taskdue,#pad,.tf input,#clubname,#clubhandle,#vval').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
