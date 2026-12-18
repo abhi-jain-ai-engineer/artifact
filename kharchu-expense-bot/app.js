@@ -1,0 +1,343 @@
+{
+/* ---------- config ---------- */
+const SB_URL='https://tuhrpfwjiskcuenyapbn.supabase.co';
+const SB_KEY='sb_publishable_S7dNqT4elc7vnvNqnrDi9Q_IU45R3hs';
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const inr=n=>'₹'+Math.round(Number(n)||0).toLocaleString('en-IN');
+const pad=n=>String(n).padStart(2,'0');
+const today=(d=new Date())=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const monthKey=s=>String(s).slice(0,7);
+const uid=()=>(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));
+const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+
+/* ---------- 3D background ---------- */
+const mouse={x:0,y:0};
+(function bg(){
+ if(!window.THREE)return;
+ const cv=$('#bg'),R=new THREE.WebGLRenderer({canvas:cv,alpha:true,antialias:true});
+ R.setPixelRatio(Math.min(devicePixelRatio,2));
+ const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(60,1,.1,200);cam.position.z=30;
+ sc.fog=new THREE.Fog(0x0a0820,20,70);
+ sc.add(new THREE.AmbientLight(0x6060ff,.6));
+ const l1=new THREE.PointLight(0x4f7cff,1.6,120);l1.position.set(-20,15,20);sc.add(l1);
+ const l2=new THREE.PointLight(0xb060ff,1.6,120);l2.position.set(20,-15,15);sc.add(l2);
+ const geos=[new THREE.IcosahedronGeometry(2.2,0),new THREE.TorusGeometry(1.8,.55,16,40),new THREE.OctahedronGeometry(2,0),new THREE.TorusKnotGeometry(1.3,.4,64,10),new THREE.SphereGeometry(1.6,24,24)];
+ const cols=[0x4f7cff,0x9b5cff,0x6a6cff,0xc070ff,0x3fa0ff];
+ const shapes=[];
+ for(let i=0;i<16;i++){
+  const m=new THREE.MeshStandardMaterial({color:cols[i%5],emissive:cols[(i+2)%5],emissiveIntensity:.25,metalness:.6,roughness:.25,wireframe:i%3===0,transparent:true,opacity:i%3===0?.55:.85});
+  const s=new THREE.Mesh(geos[i%5],m);
+  s.position.set((Math.random()-.5)*60,(Math.random()-.5)*36,-Math.random()*40);
+  s.userData={r:[Math.random()*.01,Math.random()*.01],f:Math.random()*6,a:.5+Math.random()};
+  sc.add(s);shapes.push(s);
+ }
+ const pg=new THREE.BufferGeometry(),N=900,pos=new Float32Array(N*3);
+ for(let i=0;i<N*3;i++)pos[i]=(Math.random()-.5)*120;
+ pg.setAttribute('position',new THREE.BufferAttribute(pos,3));
+ const stars=new THREE.Points(pg,new THREE.PointsMaterial({color:0xb9b6ff,size:.18,transparent:true,opacity:.8}));sc.add(stars);
+ const size=()=>{R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()};
+ addEventListener('resize',size);size();
+ const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ let t=0;
+ const loop=()=>{t+=.01;
+  for(const s of shapes){s.rotation.x+=s.userData.r[0];s.rotation.y+=s.userData.r[1];s.position.y+=Math.sin(t+s.userData.f)*.012*s.userData.a}
+  stars.rotation.y+=.0004;
+  cam.position.x+=(mouse.x*4-cam.position.x)*.04;cam.position.y+=(-mouse.y*3-cam.position.y)*.04;cam.lookAt(0,0,-10);
+  R.render(sc,cam);if(!still)requestAnimationFrame(loop)};
+ loop();
+})();
+
+/* ---------- robot ---------- */
+for(const el of $$('[data-bot]'))el.appendChild($('#botTpl').content.cloneNode(true));
+let scrollLook=0,scrollT;
+function track(x,y){
+ mouse.x=x/innerWidth*2-1;mouse.y=y/innerHeight*2-1;
+ for(const svg of $$('.bot')){
+  const r=svg.getBoundingClientRect();if(!r.width)continue;
+  const cx=r.left+r.width/2,cy=r.top+r.height*.35;
+  const dx=x-cx,dy=y-cy,d=Math.hypot(dx,dy)||1,k=Math.min(1,d/300);
+  const ex=dx/d*6*k,ey=dy/d*6*k+scrollLook;
+  svg.querySelector('#pL').setAttribute('transform',`translate(${ex} ${ey})`);
+  svg.querySelector('#pR').setAttribute('transform',`translate(${ex} ${ey})`);
+  const rot=Math.max(-14,Math.min(14,dx/40));
+  svg.querySelector('#head').style.transform=`rotate(${rot}deg) translate(${dx/d*4*k}px,${dy/d*2*k}px)`;
+  svg.querySelector('#head').style.transformOrigin='100px 120px';
+  svg.querySelector('#tilt').style.transform=`rotate(${rot/3}deg)`;
+  svg.querySelector('#tilt').style.transformOrigin='100px 200px';
+ }
+}
+let last={x:innerWidth/2,y:innerHeight/2};
+addEventListener('pointermove',e=>{last={x:e.clientX,y:e.clientY};track(e.clientX,e.clientY)},{passive:true});
+addEventListener('touchmove',e=>{const t=e.touches[0];if(t){last={x:t.clientX,y:t.clientY};track(t.clientX,t.clientY)}},{passive:true});
+let lastSY=0;
+document.addEventListener('scroll',e=>{const el=e.target.scrollTop!==undefined?e.target:document.scrollingElement;const y=el.scrollTop||0;scrollLook=Math.max(-5,Math.min(5,(y-lastSY)*.4));lastSY=y;track(last.x,last.y);clearTimeout(scrollT);scrollT=setTimeout(()=>{scrollLook=0;track(last.x,last.y)},250)},{capture:true,passive:true});
+const MOUTH={smile:'M88 102 Q100 112 112 102',talk:'M92 100 Q100 114 108 100 Q100 106 92 100',grin:'M84 98 Q100 120 116 98 Z',worry:'M88 108 Q100 98 112 108'};
+function bot(action,mood){
+ for(const svg of $$('.bot')){
+  if(action){svg.classList.remove(action);void svg.getBBox;svg.getBoundingClientRect();svg.classList.add(action);setTimeout(()=>svg.classList.remove(action),1000)}
+  if(mood){const m=svg.querySelector('#mouth');m.setAttribute('d',MOUTH[mood]);m.setAttribute('fill',mood==='grin'?'#7df0ff':'none');clearTimeout(svg._mt);if(mood!=='smile')svg._mt=setTimeout(()=>{m.setAttribute('d',MOUTH.smile);m.setAttribute('fill','none')},mood==='talk'?900:2600)}
+ }
+}
+let sayT;
+function botSay(t){const b=$('#botSay');b.textContent=t;clearTimeout(sayT);sayT=setTimeout(()=>b.textContent='',4200)}
+track(last.x,last.y-200);
+
+/* ---------- stores ---------- */
+async function sha(s){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return 'f'+h}}
+const Local={
+ mode:'local',
+ async restore(){const s=ls.get('kh_session',null);return s?{id:s.id,email:s.email}:null},
+ async signUp(email,pw){const u=ls.get('kh_users',{});email=email.toLowerCase();if(u[email])throw new Error('That email already has an account here. Log in instead.');u[email]={id:uid(),h:await sha(email+'|'+pw)};ls.set('kh_users',u);ls.set('kh_session',{id:u[email].id,email});return {user:{id:u[email].id,email}}},
+ async signIn(email,pw){const u=ls.get('kh_users',{});email=email.toLowerCase();const r=u[email];if(!r||r.h!==await sha(email+'|'+pw))throw new Error('Email or password does not match.');ls.set('kh_session',{id:r.id,email});return {user:{id:r.id,email}}},
+ async signOut(){localStorage.removeItem('kh_session')},
+ d(){return ls.get('kh_data_'+this.u,{profile:null,cats:[],tx:[],rewards:[]})},
+ w(d){ls.set('kh_data_'+this.u,d)},
+ async load(u){this.u=u.id;return this.d()},
+ async saveProfile(p){const d=this.d();d.profile={...d.profile,...p};this.w(d);return d.profile},
+ async addCat(c){const d=this.d(),row={id:uid(),...c};d.cats.push(row);this.w(d);return row},
+ async delCat(id){const d=this.d();d.cats=d.cats.filter(c=>c.id!==id);this.w(d)},
+ async addTx(t){const d=this.d(),row={id:uid(),created_at:new Date().toISOString(),...t};d.tx.unshift(row);this.w(d);return row},
+ async delTx(id){const d=this.d();d.tx=d.tx.filter(t=>t.id!==id);this.w(d)},
+ async addReward(r){const d=this.d();if(d.rewards.some(x=>x.milestone===r.milestone))return;const row={id:uid(),earned_at:new Date().toISOString(),...r};d.rewards.push(row);this.w(d);return row}
+};
+let sb;
+const Cloud={
+ mode:'cloud',
+ chk(r){if(r.error)throw new Error(r.error.message);return r.data},
+ async restore(){const {data}=await sb.auth.getSession();return data.session?.user||null},
+ async signUp(email,pw){const d=this.chk(await sb.auth.signUp({email,password:pw,options:{emailRedirectTo:location.origin}}));if(!d.session)return {confirm:true};return {user:d.user}},
+ async signIn(email,pw){const d=this.chk(await sb.auth.signInWithPassword({email,password:pw}));return {user:d.user}},
+ async signOut(){await sb.auth.signOut()},
+ async load(u){this.u=u.id;
+  const [p,c,t,r]=await Promise.all([sb.from('exp_profiles').select('*').eq('user_id',u.id).maybeSingle(),sb.from('exp_categories').select('*').order('created_at'),sb.from('exp_transactions').select('*').order('txn_date',{ascending:false}).order('created_at',{ascending:false}),sb.from('exp_rewards').select('*')]);
+  return {profile:this.chk(p),cats:this.chk(c),tx:this.chk(t),rewards:this.chk(r)}},
+ async saveProfile(p){return this.chk(await sb.from('exp_profiles').upsert({...p,user_id:this.u}).select().single())},
+ async addCat(c){return this.chk(await sb.from('exp_categories').insert({...c,user_id:this.u}).select().single())},
+ async delCat(id){this.chk(await sb.from('exp_categories').delete().eq('id',id))},
+ async addTx(t){return this.chk(await sb.from('exp_transactions').insert({...t,user_id:this.u}).select().single())},
+ async delTx(id){this.chk(await sb.from('exp_transactions').delete().eq('id',id))},
+ async addReward(r){const x=await sb.from('exp_rewards').upsert({...r,user_id:this.u},{onConflict:'user_id,milestone',ignoreDuplicates:true}).select();return x.data?.[0]}
+};
+async function pickStore(){
+ if(!window.supabase)return Local;
+ try{const c=new AbortController();const tm=setTimeout(()=>c.abort(),3500);
+  const r=await fetch(SB_URL+'/rest/v1/exp_profiles?select=user_id&limit=1',{headers:{apikey:SB_KEY},signal:c.signal});clearTimeout(tm);
+  if(!r.ok)return Local;sb=window.supabase.createClient(SB_URL,SB_KEY);return Cloud}catch{return Local}
+}
+
+/* ---------- state ---------- */
+let Store,S={user:null,profile:null,cats:[],tx:[],rewards:[]},tab='chat';
+const prof=()=>S.profile||{};
+const sum=(arr,k)=>arr.filter(t=>t.kind===k).reduce((a,t)=>a+Number(t.amount),0);
+const balance=()=>Number(prof().opening_balance||0)+sum(S.tx,'income')-sum(S.tx,'expense')-sum(S.tx,'saving');
+const savedTotal=()=>sum(S.tx,'saving');
+function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(e._t);e._t=setTimeout(()=>e.hidden=true,2600)}
+function confetti(){const c=['#4f7cff','#9b5cff','#ff7ad9','#7df0ff','#ffc65c'];for(let i=0;i<70;i++){const d=document.createElement('i');d.className='conf';d.style.left=Math.random()*100+'vw';d.style.background=c[i%5];d.style.animationDuration=1.6+Math.random()*1.8+'s';d.style.animationDelay=Math.random()*.4+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),4000)}}
+
+/* ---------- auth ---------- */
+let signup=false;
+function setAuthMode(){$('#authBtn').textContent=signup?'Create account':'Log in';$('#authSwitch').textContent=signup?'Already have an account? Log in':'New here? Create your account';$('#pw').autocomplete=signup?'new-password':'current-password';$('#authMsg').textContent=''}
+$('#authSwitch').addEventListener('click',()=>{signup=!signup;setAuthMode()});
+$('#authForm').addEventListener('submit',async e=>{
+ e.preventDefault();const m=$('#authMsg');m.style.color='';m.textContent='One sec…';bot('hop','talk');
+ try{const email=$('#em').value.trim(),pw=$('#pw').value;
+  const r=signup?await Store.signUp(email,pw):await Store.signIn(email,pw);
+  if(r.confirm){m.style.color='var(--good)';m.textContent='Account made! Check your inbox, confirm your email, then log in.';signup=false;$('#authBtn').textContent='Log in';return}
+  $('#pw').value='';await enter(r.user)}
+ catch(err){m.style.color='var(--bad)';m.textContent=err.message;bot(null,'worry')}
+});
+async function enter(user){
+ S.user=user;const d=await Store.load(user);Object.assign(S,d);
+ $('#auth').hidden=true;$('#app').hidden=false;
+ $('#whoami').textContent=user.email||'';
+ $('#storeNote').textContent=Store.mode==='cloud'?'Your data is saved to your account in the cloud, so it follows you to any device.':'Your data is saved in this browser on this device.';
+ renderAll();
+ $('#log').innerHTML='';
+ if(!prof().onboarded)startOnboarding();
+ else{say(`Welcome back, ${prof().user_nickname}! Tell me what you spent, earned or saved.`);quickChips()}
+ track(last.x,last.y);
+}
+
+/* ---------- tabs ---------- */
+const lines={chat:n=>`Talk to me, ${n}!`,statement:n=>`Here's every rupee, ${n}.`,insights:n=>`Let's see where it goes…`,cats:n=>`Your own categories!`,rewards:n=>`Goals & shiny badges!`,me:n=>`That's you, ${n}.`};
+function show(t){
+ tab=t;for(const b of $$('nav button'))b.setAttribute('aria-selected',b.dataset.tab===t);
+ for(const p of $$('[data-panel]'))p.hidden=p.dataset.panel!==t;
+ bot(t==='rewards'?'spin':'wave','talk');botSay(lines[t](prof().user_nickname||'friend'));
+ renderAll();if(t==='chat')$('#say').focus({preventScroll:true});
+ if(innerWidth<=860)scrollTo({top:0,behavior:'smooth'});
+}
+for(const b of $$('nav button'))b.addEventListener('click',()=>show(b.dataset.tab));
+
+/* ---------- chat ---------- */
+const log=$('#log');
+function add(cls,html){const d=document.createElement('div');d.className='m '+cls;d.innerHTML=html;log.appendChild(d);log.scrollTop=log.scrollHeight;return d}
+function say(text,extra=''){
+ const t=add('bot','<span class="typing"><span></span><span></span><span></span></span>');bot(null,'talk');
+ return new Promise(r=>setTimeout(()=>{t.innerHTML=esc(text)+extra;log.scrollTop=log.scrollHeight;r()},420))
+}
+function chips(list,fn){const c=$('#chips');c.innerHTML=list.map((x,i)=>`<button type="button" data-i="${i}">${esc(x)}</button>`).join('');for(const b of c.querySelectorAll('button'))b.onclick=()=>{const v=list[b.dataset.i];c.innerHTML='';fn?fn(v):handle(v)}}
+function quickChips(){chips(['Spent 250 on food','Got salary 50000','Saved 2000','Where do I spend most?','Balance'])}
+
+let onb=null,pend=null;
+const steps=[
+ {k:'user_nickname',q:()=>`Hi there! I'm your new money buddy. Before anything — what should I call you?`,c:[]},
+ {k:'bot_name',q:p=>`Lovely to meet you, ${p.user_nickname}! Now give me a name. What should I be called?`,c:['Kharchu','Paisa Pal','Bolt','Chillar']},
+ {k:'cats',q:p=>`I'm ${p.bot_name} now! Tell me your own categories, separated by commas — I'll keep them just for you.`,c:['Shopping, Saving, Travel, Food, Home','Food, Bills, Rent, Saving, Fun']},
+ {k:'opening_balance',q:()=>`How much money do you have right now? This is your starting balance.`,c:['0','10000','25000'],num:true},
+ {k:'min_balance',q:()=>`What's your minimum balance? I'll warn you if you go below it.`,c:['1000','3000','5000'],num:true},
+ {k:'reward_goal',q:()=>`Last one! Reward you every time your savings reach how much?`,c:['5000','10000','25000'],num:true}
+];
+function startOnboarding(){onb={i:0,p:{}};log.innerHTML='';ask()}
+async function ask(){const s=steps[onb.i];await say(s.q(onb.p));if(s.c.length)chips(s.c);else $('#chips').innerHTML=''}
+async function onbAnswer(text){
+ const s=steps[onb.i];let v=text.trim();
+ if(s.num){v=parseAmt(v);if(v==null){await say('Just a number please, like 3000.');return}}
+ if(s.k==='cats'){
+  const names=[...new Set(v.split(/[,\n]+|\band\b/i).map(x=>x.trim()).filter(Boolean).map(x=>x[0].toUpperCase()+x.slice(1)))];
+  if(!names.length){await say('Give me at least one category, separated by commas.');return}
+  onb.p.cats=names;
+ }else onb.p[s.k]=v;
+ onb.i++;
+ if(onb.i<steps.length)return ask();
+ const p=onb.p;onb=null;
+ try{
+  S.profile=await Store.saveProfile({user_nickname:p.user_nickname,bot_name:p.bot_name,opening_balance:p.opening_balance,min_balance:p.min_balance,reward_goal:p.reward_goal,onboarded:true});
+  const have=new Set(S.cats.map(c=>c.name.toLowerCase()));
+  for(const n of p.cats)if(!have.has(n.toLowerCase()))S.cats.push(await Store.addCat({name:n,kind:/sav|invest|sip|fd\b/i.test(n)?'saving':'expense'}));
+  if(!S.cats.some(c=>c.kind==='income'))S.cats.push(await Store.addCat({name:'Income',kind:'income'}));
+ }catch(e){await say('Hmm, I could not save that: '+e.message);return}
+ renderAll();bot('hop','grin');confetti();
+ await say(`All set, ${p.user_nickname}! Your categories: ${p.cats.join(', ')}. I'll alert you below ${inr(p.min_balance)} and reward you every ${inr(p.reward_goal)} saved.\n\nNow just tell me things like “spent 300 on food” or “got 5000 from freelancing”.`);
+ quickChips();
+}
+
+function parseAmt(t){const m=String(t).replace(/,/g,'').match(/(\d+(?:\.\d+)?)\s*(k\b|thousand|lakh|lac|l\b)?/i);if(!m)return null;let n=parseFloat(m[1]);const u=(m[2]||'').toLowerCase();if(u==='k'||u==='thousand')n*=1e3;if(/^(lakh|lac|l)$/.test(u))n*=1e5;return n>0?n:null}
+const KW={food:/zomato|swiggy|lunch|dinner|breakfast|snack|cafe|coffee|restaurant|pizza|burger|chai|grocer|food|eat/,travel:/uber|ola|rapido|cab|auto|metro|flight|train|bus|petrol|fuel|trip|hotel|travel/,shopping:/amazon|flipkart|myntra|ajio|shopping|clothes|shoes|bought|mall|meesho/,home:/rent|electricity|bill|wifi|maid|grocery|kirana|gas|home|house/,bills:/bill|recharge|electricity|wifi|phone/,fun:/movie|netflix|party|game|concert/};
+function guessCat(text,kind){
+ const t=text.toLowerCase(),pool=S.cats.filter(c=>c.kind===kind);
+ const direct=pool.find(c=>new RegExp('\\b'+c.name.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b').test(t))||pool.find(c=>c.name.toLowerCase().split(/\s+/).some(w=>w.length>2&&t.includes(w)));
+ if(direct)return direct.name;
+ for(const [k,re] of Object.entries(KW))if(re.test(t)){const c=pool.find(c=>c.name.toLowerCase().includes(k));if(c)return c.name}
+ if(kind!=='expense'&&pool.length===1)return pool[0].name;
+ return null;
+}
+function parseTx(text){
+ const t=text.toLowerCase();
+ const kind=/\b(sav(e|ed|ing)|invest(ed)?|sip|fd|deposit(ed)? in)\b/.test(t)?'saving':/\b(got|received|salary|earn(ed)?|credited|income|bonus|refund|freelanc\w*|stipend)\b/.test(t)?'income':'expense';
+ const amount=parseAmt(t);
+ let date=today();if(/yesterday|kal\b/.test(t)){const d=new Date();d.setDate(d.getDate()-1);date=today(d)}
+ const ago=t.match(/(\d+)\s*days?\s*ago/);if(ago){const d=new Date();d.setDate(d.getDate()-+ago[1]);date=today(d)}
+ const note=text.replace(/(₹|rs\.?|inr)\s*/ig,'').replace(/\d[\d,]*(\.\d+)?\s*(k\b|thousand|lakh|lac)?/ig,'').replace(/\b(i|have|has|just|spent|spend|paid|pay|got|received|saved|save|invested|on|for|at|from|in|to|the|a|an|today|yesterday|\d+\s*days?\s*ago|rupees?|bucks)\b/ig,' ').replace(/\s+/g,' ').trim();
+ return {kind,amount,category:guessCat(text,kind),note,txn_date:date,hasWords:note.length>1};
+}
+async function handle(text){
+ text=text.trim();if(!text)return;add('me',esc(text));$('#chips').innerHTML='';
+ if(onb)return onbAnswer(text);
+ const t=text.toLowerCase();
+ if(pend){
+  if(/^(cancel|no|stop|nevermind)/.test(t)){pend=null;await say('Okay, dropped it.');return quickChips()}
+  if(pend.need==='amount'){const a=parseAmt(t);if(!a){await say('How much was it? Just the number.');return}pend.amount=a;return next()}
+  if(pend.need==='category'){const c=S.cats.find(c=>c.name.toLowerCase()===t)||{name:text.trim()[0].toUpperCase()+text.trim().slice(1),fresh:true};pend.category=c.name;if(c.fresh&&!S.cats.some(x=>x.name.toLowerCase()===t)){S.cats.push(await Store.addCat({name:c.name,kind:pend.kind}));toast(`New category “${c.name}” added`)}return next()}
+  if(pend.need==='note'){if(!/^skip$/.test(t))pend.note=text;return next()}
+ }
+ if(/^(help|hi|hello|hey)\b/.test(t)){await say(`Tell me any money moment, ${prof().user_nickname}:\n• “spent 450 on food at zomato”\n• “got salary 60k”\n• “saved 2000 in SIP”\n• “paid 500 to Naman yesterday”\nAsk me “balance”, “where do I spend most?”, “this month” or “undo”.`);return quickChips()}
+ if(/balance|kitna|how much.*(left|have)/.test(t)){await say(`You have ${inr(balance())} right now.${balance()<prof().min_balance?` That's below your minimum of ${inr(prof().min_balance)} — careful!`:''}`);return quickChips()}
+ if(/most|top|where.*spend|biggest/.test(t)){const g=groupMonth();if(!g.length){await say('No expenses this month yet!');return quickChips()}const tot=g.reduce((a,x)=>a+x[1],0);await say(`This month you spend most on ${g[0][0]}: ${inr(g[0][1])} (${Math.round(g[0][1]/tot*100)}% of spending).${g[1]?` Next is ${g[1][0]} at ${inr(g[1][1])}.`:''}`);return quickChips()}
+ if(/this month|summary|report/.test(t)){const m=S.tx.filter(x=>monthKey(x.txn_date)===monthKey(today()));await say(`This month: earned ${inr(sum(m,'income'))}, spent ${inr(sum(m,'expense'))}, saved ${inr(sum(m,'saving'))}.`);return quickChips()}
+ if(/^undo/.test(t)){const l=[...S.tx].sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at)))[0];if(!l){await say('Nothing to undo.');return quickChips()}await Store.delTx(l.id);S.tx=S.tx.filter(x=>x.id!==l.id);renderAll();await say(`Removed ${inr(l.amount)} · ${l.category}.`);return quickChips()}
+ const p=parseTx(text);pend={...p,need:null};return next();
+}
+async function next(){
+ const p=pend,word={expense:'expense',income:'income',saving:'saving'}[p.kind];
+ if(!p.amount){p.need='amount';await say(`Got it — a ${word}. How much was it?`);return chips(['100','500','1000','5000'])}
+ if(!p.category){p.need='category';const pool=S.cats.filter(c=>c.kind===p.kind).map(c=>c.name);await say(`Which category is this ${word} of ${inr(p.amount)}?${pool.length?'':' Type a new one.'}`);return chips(pool.length?pool:[p.kind==='income'?'Income':p.kind==='saving'?'Saving':'Other'])}
+ if(!p.note&&p.need!=='note'){p.need='note';await say(`And what was it for?`);return chips(['skip'])}
+ pend=null;
+ let row;try{row=await Store.addTx({kind:p.kind,amount:p.amount,category:p.category,note:p.note||'',txn_date:p.txn_date})}catch(e){await say('Could not save: '+e.message);return}
+ S.tx.unshift(row);renderAll();bot('hop','smile');
+ const head={expense:'Noted that expense',income:'Yay, money in',saving:'Proud of you — saved'}[p.kind];
+ await say(`${head}!`,`<div class="receipt"><span>Type</span><b class="k-${p.kind}">${p.kind}</b><span>Amount</span><b>${inr(p.amount)}</b><span>Category</span><b>${esc(p.category)}</b><span>For</span><b>${esc(p.note||'—')}</b><span>Date</span><b>${esc(p.txn_date)}</b><span>Balance</span><b>${inr(balance())}</b></div>`);
+ await checkRules(p);quickChips();
+}
+async function checkRules(p){
+ const pr=prof(),b=balance();
+ if(pr.min_balance&&b<pr.min_balance&&p.kind!=='income'){bot('hop','worry');await say(`Alert, ${pr.user_nickname}! Your balance is ${inr(b)}, below your minimum of ${inr(pr.min_balance)}. Maybe slow down on spending for a bit?`);botSay('Balance is low!')}
+ if(pr.reward_goal>0){
+  const lvl=Math.floor(savedTotal()/pr.reward_goal);
+  for(let i=1;i<=lvl;i++){const ms=i*pr.reward_goal;if(!S.rewards.some(r=>Number(r.milestone)===ms)){const r=await Store.addReward({milestone:ms,title:`Saved ${inr(ms)}`});if(r)S.rewards.push(r);confetti();bot('spin','grin');await say(`REWARD UNLOCKED! You've saved ${inr(ms)} in total, ${pr.user_nickname}. New badge in Alerts & rewards!`);botSay('You earned a badge!')}}
+ }
+ if(p.kind==='expense'){const g=groupMonth(),tot=g.reduce((a,x)=>a+x[1],0),c=g.find(x=>x[0]===p.category);if(c&&tot>0&&c[1]/tot>.45&&S.tx.filter(x=>x.kind==='expense'&&monthKey(x.txn_date)===monthKey(today())).length>=4)await say(`Heads up: ${p.category} is ${Math.round(c[1]/tot*100)}% of your spending this month.`)}
+ renderAll();
+}
+function groupMonth(mk=monthKey(today())){const g={};for(const x of S.tx)if(x.kind==='expense'&&monthKey(x.txn_date)===mk)g[x.category]=(g[x.category]||0)+Number(x.amount);return Object.entries(g).sort((a,b)=>b[1]-a[1])}
+$('#chatForm').addEventListener('submit',e=>{e.preventDefault();const v=$('#say').value;$('#say').value='';handle(v)});
+$('#say').addEventListener('input',()=>bot(null,'talk'));
+
+/* ---------- renders ---------- */
+function renderAll(){
+ const pr=prof();
+ $('#botNameEl').textContent=pr.bot_name||'Kharchu';
+ const b=balance();$('#balEl').textContent=inr(b);$('#balBox').classList.toggle('low',!!pr.min_balance&&b<pr.min_balance);
+ if(tab==='statement')renderStatement();if(tab==='insights')renderInsights();if(tab==='cats')renderCats();if(tab==='rewards')renderRewards();if(tab==='me')renderMe();
+}
+function renderStatement(){
+ const months=[...new Set(S.tx.map(t=>monthKey(t.txn_date)))].sort().reverse();
+ const fm=$('#fMonth'),cur=fm.value;fm.innerHTML='<option value="">All months</option>'+months.map(m=>`<option value="${esc(m)}">${new Date(m+'-01T00:00').toLocaleString('en-IN',{month:'long',year:'numeric'})}</option>`).join('');fm.value=months.includes(cur)?cur:'';
+ const fc=$('#fCat'),cc=fc.value,names=[...new Set([...S.cats.map(c=>c.name),...S.tx.map(t=>t.category)])];fc.innerHTML='<option value="">All categories</option>'+names.map(n=>`<option>${esc(n)}</option>`).join('');fc.value=names.includes(cc)?cc:'';
+ const q=$('#fQ').value.toLowerCase(),rows=S.tx.filter(t=>(!fm.value||monthKey(t.txn_date)===fm.value)&&(!$('#fKind').value||t.kind===$('#fKind').value)&&(!fc.value||t.category===fc.value)&&(!q||(t.note+' '+t.category).toLowerCase().includes(q)));
+ $('#stTot').innerHTML=[['Income',sum(rows,'income'),'k-income'],['Spent',sum(rows,'expense'),'k-expense'],['Saved',sum(rows,'saving'),'k-saving'],['Balance now',balance(),'']].map(([l,v,c])=>`<div><span class="muted">${l}</span><b class="${c}">${inr(v)}</b></div>`).join('');
+ $('#stBody').innerHTML=rows.length?rows.map(t=>`<tr><td data-l="Date">${esc(t.txn_date)}</td><td data-l="Type" class="k-${esc(t.kind)}">${esc(t.kind)}</td><td data-l="Category"><span class="pill">${esc(t.category)}</span></td><td data-l="For what">${esc(t.note||'—')}</td><td data-l="Amount" class="amt k-${esc(t.kind)}">${t.kind==='expense'?'−':t.kind==='income'?'+':''}${inr(t.amount)}</td><td><button class="x" data-del="${esc(t.id)}" aria-label="Delete entry">✕</button></td></tr>`).join(''):`<tr><td colspan="6" class="empty">Nothing here yet — tell the bot about your first expense.</td></tr>`;
+ window._rows=rows;
+}
+$('#stBody').addEventListener('click',async e=>{const id=e.target.dataset?.del;if(!id)return;await Store.delTx(id);S.tx=S.tx.filter(t=>t.id!==id);renderAll();toast('Entry deleted')});
+for(const id of ['#fMonth','#fKind','#fCat','#fQ'])$(id).addEventListener('input',renderStatement);
+$('#copyCsv').addEventListener('click',async()=>{const r=window._rows||S.tx,csv='date,type,category,note,amount\n'+r.map(t=>[t.txn_date,t.kind,t.category,t.note,t.amount].map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(',')).join('\n');try{await navigator.clipboard.writeText(csv);toast('Statement copied — paste into Sheets or Excel')}catch{toast('Copy was blocked by the browser')}});
+
+function renderInsights(){
+ const mk=monthKey(today()),m=S.tx.filter(t=>monthKey(t.txn_date)===mk),g=groupMonth(),tot=g.reduce((a,x)=>a+x[1],0);
+ $('#finding').textContent=g.length?`You spend most on ${g[0][0]} — ${Math.round(g[0][1]/tot*100)}% of this month's spending.`:'No spending logged this month yet. Chat with your bot to start.';
+ $('#inTot').innerHTML=[['Balance',balance(),''],['Spent this month',sum(m,'expense'),'k-expense'],['Earned this month',sum(m,'income'),'k-income'],['Saved all-time',savedTotal(),'k-saving']].map(([l,v,c])=>`<div><span class="muted">${l}</span><b class="${c}">${inr(v)}</b></div>`).join('');
+ $('#catBars').innerHTML=g.length?g.map(([n,v])=>`<div class="bar"><span>${esc(n)}</span><div class="track"><div class="fill" style="width:${v/g[0][1]*100}%"></div></div><span>${inr(v)}</span></div>`).join(''):'<p class="muted">Nothing yet.</p>';
+ const ms=[];for(let i=5;i>=0;i--){const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-i);ms.push(today(d).slice(0,7))}
+ const data=ms.map(k=>{const r=S.tx.filter(t=>monthKey(t.txn_date)===k);return [k,sum(r,'income'),sum(r,'expense'),sum(r,'saving')]}),max=Math.max(1,...data.flatMap(d=>d.slice(1)));
+ $('#months').innerHTML=data.map(([k,i,e,s])=>`<div class="mo"><div class="pair"><i style="height:${i/max*100}%;background:var(--good)" title="Income ${inr(i)}"></i><i style="height:${e/max*100}%;background:var(--bad)" title="Spent ${inr(e)}"></i><i style="height:${s/max*100}%;background:#7df0ff" title="Saved ${inr(s)}"></i></div><span>${new Date(k+'-01T00:00').toLocaleString('en-IN',{month:'short'})}</span></div>`).join('');
+}
+function renderCats(){
+ const k={expense:'spend',income:'income',saving:'saving'};
+ $('#catList').innerHTML=S.cats.length?S.cats.map(c=>{const used=S.tx.filter(t=>t.category===c.name).reduce((a,t)=>a+Number(t.amount),0);return `<span class="cat">${esc(c.name)} <small>${k[c.kind]} · ${inr(used)}</small><button class="x" data-cat="${esc(c.id)}" aria-label="Remove ${esc(c.name)}">✕</button></span>`}).join(''):'<p class="muted">No categories yet.</p>';
+}
+$('#catList').addEventListener('click',async e=>{const id=e.target.dataset?.cat;if(!id)return;await Store.delCat(id);S.cats=S.cats.filter(c=>c.id!==id);renderCats();toast('Category removed (old entries keep their name)')});
+$('#catForm').addEventListener('submit',async e=>{e.preventDefault();const n=$('#catName').value.trim();if(!n)return;if(S.cats.some(c=>c.name.toLowerCase()===n.toLowerCase()))return toast('You already have that one');S.cats.push(await Store.addCat({name:n[0].toUpperCase()+n.slice(1),kind:$('#catKind').value}));$('#catName').value='';renderCats();bot('hop','grin');botSay(`Added ${n}!`)});
+function renderRewards(){
+ const pr=prof(),saved=savedTotal(),goal=Number(pr.reward_goal)||0,into=goal?saved%goal:0,pct=goal?Math.min(100,Math.round(into/goal*100)):0;
+ $('#ringFill').style.strokeDashoffset=314-314*pct/100;$('#ringTxt').textContent=pct+'%';
+ $('#goalTitle').textContent=goal?`Next reward at ${inr((Math.floor(saved/goal)+1)*goal)}`:'Set a savings goal';
+ $('#goalTxt').textContent=goal?`You've saved ${inr(saved)} in total. ${inr(goal-into)} more to your next badge.`:'Pick an amount below and I will celebrate every time you hit it.';
+ const b=balance(),al=[];
+ if(pr.min_balance&&b<pr.min_balance)al.push(['bad',`Balance ${inr(b)} is below your minimum of ${inr(pr.min_balance)}.`]);
+ else if(pr.min_balance&&b<pr.min_balance*1.25)al.push(['warn',`Balance ${inr(b)} is getting close to your minimum of ${inr(pr.min_balance)}.`]);
+ const g=groupMonth(),tot=g.reduce((a,x)=>a+x[1],0);if(g[0]&&tot&&g[0][1]/tot>.45)al.push(['warn',`${g[0][0]} takes ${Math.round(g[0][1]/tot*100)}% of this month's spending.`]);
+ if(!al.length)al.push(['ok','All good — no alerts right now.']);
+ $('#alerts').innerHTML=al.map(([c,t])=>`<div class="alert ${c}">${esc(t)}</div>`).join('');
+ const list=[{t:'First entry',on:S.tx.length>0,m:'1'},{t:'10 entries logged',on:S.tx.length>=10,m:'10'},{t:'50 entries logged',on:S.tx.length>=50,m:'50'}];
+ for(let i=1;i<=Math.max(3,S.rewards.length+1);i++){const ms=goal*i;if(goal)list.push({t:`Saved ${inr(ms)}`,on:saved>=ms,m:'★'.repeat(Math.min(i,3))})}
+ $('#badges').innerHTML=list.map(x=>`<div class="badge ${x.on?'on':''}"><span class="medal">${esc(x.m)}</span>${esc(x.t)}<br><small class="muted">${x.on?'Unlocked':'Locked'}</small></div>`).join('');
+ if(document.activeElement?.id!=='rMin')$('#rMin').value=pr.min_balance??'';if(document.activeElement?.id!=='rGoal')$('#rGoal').value=pr.reward_goal??'';
+}
+$('#ruleForm').addEventListener('submit',async e=>{e.preventDefault();S.profile=await Store.saveProfile({...prof(),min_balance:+$('#rMin').value||0,reward_goal:+$('#rGoal').value||0});renderAll();toast('Rules saved');bot('hop','grin')});
+function renderMe(){const pr=prof();$('#pNick').value=pr.user_nickname||'';$('#pBot').value=pr.bot_name||'';$('#pOpen').value=pr.opening_balance??0}
+$('#meForm').addEventListener('submit',async e=>{e.preventDefault();S.profile=await Store.saveProfile({...prof(),user_nickname:$('#pNick').value.trim()||prof().user_nickname,bot_name:$('#pBot').value.trim()||prof().bot_name,opening_balance:+$('#pOpen').value||0});renderAll();toast('Profile saved');botSay(`Call me ${prof().bot_name}!`)});
+$('#redoSetup').addEventListener('click',()=>{show('chat');startOnboarding()});
+$('#logout').addEventListener('click',async()=>{await Store.signOut();S={user:null,profile:null,cats:[],tx:[],rewards:[]};$('#app').hidden=true;$('#auth').hidden=false;show('chat');signup=false;setAuthMode()});
+
+/* ---------- boot ---------- */
+(async()=>{
+ Store=await pickStore();
+ $('#modeTag').textContent=Store.mode==='cloud'?'Secure cloud accounts':'Offline mode: accounts and data stay in this browser';
+ let u=null;try{u=await Store.restore()}catch{}
+ if(u){try{await enter(u);return}catch(e){toast(e.message)}}
+ $('#auth').hidden=false;setAuthMode();
+})();
+}

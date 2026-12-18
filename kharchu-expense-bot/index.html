@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kharchu — money buddy bot</title>
+<meta name="description" content="Kharchu is a chatbot expense keeper with a cute animated robot. Log expenses, income and savings by chatting.">
+<meta name="theme-color" content="#0a0820">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/png" href="/api/icon?size=64">
+<link rel="apple-touch-icon" href="/api/icon?size=180">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Kharchu">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Kharchu — your money buddy bot">
+<meta property="og:description" content="Chat your expenses, income and savings to a cute robot. It keeps your statement, alerts you and rewards your savings.">
+<meta property="og:url" content="https://kharchu-expense-bot-abhi-jain.vercel.app/">
+<meta property="og:image" content="https://kharchu-expense-bot-abhi-jain.vercel.app/api/og">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a0820;--panel:rgba(20,18,58,.72);--line:rgba(150,140,255,.22);--ink:#eef0ff;--mute:#a9a8d8;--blue:#4f7cff;--purple:#9b5cff;--pink:#ff7ad9;--good:#46e0a8;--bad:#ff6b8b;--warn:#ffc65c}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(1200px 800px at 20% 10%,#1b1660,transparent),radial-gradient(900px 700px at 90% 90%,#2a0f5e,transparent),var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;line-height:1.08;margin:0 0 .4em;font-weight:600}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.btn{min-height:44px;padding:10px 18px;border-radius:14px;border:0;background:linear-gradient(135deg,var(--blue),var(--purple));color:#fff;font-weight:800;box-shadow:0 6px 24px rgba(110,90,255,.35)}
+.btn.ghost{background:rgba(255,255,255,.07);box-shadow:none;border:1px solid var(--line)}
+input,select{min-height:44px;font-size:16px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(8,6,30,.6);width:100%}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:22px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.scroll{overflow-x:auto}
+.muted{color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+</style>
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+
+<style>
+.bot{width:100%;height:100%;overflow:visible}
+.bot .float{animation:bob 3.2s ease-in-out infinite;transform-origin:100px 200px}
+@keyframes bob{50%{transform:translateY(-7px)}}
+.bot #tilt,.bot #head{transition:transform .18s ease-out;transform-box:view-box}
+.bot #bulb{animation:glow 1.6s ease-in-out infinite}
+@keyframes glow{50%{opacity:.45}}
+.bot .lid{transform-box:fill-box;transform-origin:center;animation:blink 5s infinite}
+@keyframes blink{0%,94%,100%{transform:scaleY(0)}96%{transform:scaleY(1)}}
+.bot.wave #armR{animation:wave .7s ease-in-out 2;transform-box:fill-box;transform-origin:10% 10%}
+@keyframes wave{50%{transform:rotate(-55deg)}}
+.bot.hop .float{animation:hop .5s ease-out}
+@keyframes hop{40%{transform:translateY(-22px) scale(1.04,.96)}}
+.bot.spin #tilt{animation:spin .9s ease-in-out}
+@keyframes spin{to{transform:rotate(360deg)}}
+.bubble{position:relative;background:#fff;color:#241a5c;border-radius:16px;padding:8px 12px;font-weight:700;font-size:14px;max-width:230px;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.bubble:empty{display:none}
+</style>
+<template id="botTpl">
+<svg class="bot" viewBox="0 0 200 230" role="img" aria-label="Your robot buddy">
+ <defs>
+  <linearGradient id="gBody" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8fb0ff"/><stop offset="1" stop-color="#7a4dff"/></linearGradient>
+  <linearGradient id="gFace" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1650"/><stop offset="1" stop-color="#0c0a2e"/></linearGradient>
+  <radialGradient id="gShadow"><stop offset="0" stop-color="#000" stop-opacity=".45"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+ </defs>
+ <ellipse cx="100" cy="218" rx="52" ry="9" fill="url(#gShadow)"/>
+ <g class="float"><g id="tilt">
+  <g id="armL"><rect x="26" y="132" width="16" height="44" rx="8" fill="#6d55f0"/><circle cx="34" cy="180" r="10" fill="#9fb6ff"/></g>
+  <g id="armR"><rect x="158" y="132" width="16" height="44" rx="8" fill="#6d55f0"/><circle cx="166" cy="180" r="10" fill="#9fb6ff"/></g>
+  <rect x="48" y="120" width="104" height="80" rx="30" fill="url(#gBody)"/>
+  <rect x="74" y="140" width="52" height="34" rx="12" fill="#18134a"/>
+  <text x="100" y="164" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="20" fill="#7df0ff">₹</text>
+  <g id="head">
+   <line x1="100" y1="22" x2="100" y2="42" stroke="#9fb6ff" stroke-width="5" stroke-linecap="round"/>
+   <circle id="bulb" cx="100" cy="18" r="9" fill="#ff7ad9"/>
+   <rect x="34" y="38" width="132" height="92" rx="40" fill="url(#gBody)"/>
+   <rect x="48" y="52" width="104" height="64" rx="28" fill="url(#gFace)"/>
+   <circle cx="30" cy="84" r="9" fill="#6d55f0"/><circle cx="170" cy="84" r="9" fill="#6d55f0"/>
+   <g id="eyeL"><ellipse cx="78" cy="80" rx="14" ry="16" fill="#fff"/><circle id="pL" cx="78" cy="80" r="7" fill="#241a5c"/><circle cx="81" cy="76" r="2.5" fill="#fff" class="shine"/><ellipse class="lid" cx="78" cy="80" rx="15" ry="17" fill="#18134a"/></g>
+   <g id="eyeR"><ellipse cx="122" cy="80" rx="14" ry="16" fill="#fff"/><circle id="pR" cx="122" cy="80" r="7" fill="#241a5c"/><circle cx="125" cy="76" r="2.5" fill="#fff"/><ellipse class="lid" cx="122" cy="80" rx="15" ry="17" fill="#18134a"/></g>
+   <ellipse cx="62" cy="102" rx="8" ry="5" fill="#ff7ad9" opacity=".6"/><ellipse cx="138" cy="102" rx="8" ry="5" fill="#ff7ad9" opacity=".6"/>
+   <path id="mouth" d="M88 102 Q100 112 112 102" stroke="#7df0ff" stroke-width="4" fill="none" stroke-linecap="round"/>
+  </g>
+ </g></g>
+</svg>
+</template>
+
+<style>
+#auth{position:relative;z-index:1;min-height:100vh;display:grid;place-items:center;padding:24px 16px}
+.authCard{width:min(440px,100%);padding:28px 24px;text-align:center}
+.authBot{width:170px;height:190px;margin:-80px auto 4px}
+.authCard h1{font-size:clamp(32px,6vw,44px);background:linear-gradient(90deg,#9fb6ff,#d6a6ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.authCard form{display:grid;gap:12px;text-align:start;margin-top:16px}
+.authCard label{font-weight:700;font-size:14px;color:var(--mute)}
+.switch{background:none;border:0;color:#9fb6ff;font-weight:800;text-decoration:underline;min-height:44px}
+.msg{min-height:22px;font-weight:700;font-size:14px}
+.shareRow{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}
+a.btn{display:inline-flex;align-items:center;text-decoration:none}
+.wa{background:#25d366;box-shadow:0 6px 24px rgba(37,211,102,.3);color:#06290f}
+#iosHelp{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:rgba(5,4,20,.7);padding:16px}
+#iosHelp[hidden]{display:none}
+#iosHelp .card{max-width:380px;padding:22px}
+#iosHelp ol{padding-left:20px}
+.modeTag{display:inline-block;margin-top:12px;font-size:13px;color:var(--mute)}
+</style>
+<section id="auth" hidden>
+ <div class="authCard card">
+  <div class="authBot" data-bot></div>
+  <h1>Kharchu</h1>
+  <p class="muted" style="margin:0">Your chatty money buddy. Tell it what you spent, earned or saved — it keeps the statement for you.</p>
+  <form id="authForm" autocomplete="on">
+   <div><label for="em">Email</label><input id="em" type="email" required autocomplete="email" placeholder="you@example.com"></div>
+   <div><label for="pw">Password</label><input id="pw" type="password" required minlength="6" autocomplete="current-password" placeholder="At least 6 characters"></div>
+   <button class="btn" id="authBtn" type="submit">Log in</button>
+   <div class="msg" id="authMsg" role="status"></div>
+  </form>
+  <button class="switch" id="authSwitch" type="button">New here? Create your account</button>
+  <div class="shareRow"><button class="btn ghost installBtn" type="button" hidden>Install app</button><a class="btn wa waBtn" href="#" target="_blank" rel="noopener">Share on WhatsApp</a></div>
+  <div class="modeTag" id="modeTag"></div>
+ </div>
+</section>
+
+<style>
+#app{position:relative;z-index:1;display:grid;grid-template-columns:280px minmax(0,1fr);gap:18px;max-width:1240px;margin:0 auto;padding:18px 16px;min-height:100vh}
+aside{position:sticky;top:18px;align-self:start;padding:18px;display:grid;gap:14px;justify-items:center;text-align:center}
+.sideBot{width:200px;height:220px}
+.botName{font-family:Fredoka;font-size:26px;font-weight:700}
+.bal{width:100%;padding:12px;border-radius:16px;background:rgba(255,255,255,.05)}
+.bal b{display:block;font-family:Fredoka;font-size:30px}
+.bal.low b{color:var(--bad)}
+nav{display:grid;gap:6px;width:100%}
+nav button{min-height:44px;text-align:start;padding:10px 14px;border-radius:14px;border:1px solid transparent;background:none;font-weight:800;color:var(--mute)}
+nav button[aria-selected=true]{background:linear-gradient(135deg,rgba(79,124,255,.35),rgba(155,92,255,.35));border-color:var(--line);color:#fff}
+main{min-height:calc(100vh - 36px)}
+main>section{padding:22px;animation:rise .35s ease-out}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+.head{display:flex;flex-wrap:wrap;gap:10px;align-items:end;justify-content:space-between;margin-bottom:14px}
+.head h2{font-size:clamp(28px,4vw,40px)}
+@media(max-width:860px){
+ #app{grid-template-columns:minmax(0,1fr);padding:10px 10px 86px;gap:10px}
+ aside{position:static;grid-template-columns:96px minmax(0,1fr);justify-items:start;text-align:start;padding:10px 14px;gap:4px 12px}
+ .sideBot{width:96px;height:106px;grid-row:span 3}
+ .botName{font-size:22px}
+ .bal{padding:6px 10px}.bal b{font-size:22px}
+ #botSay{grid-column:2}
+ nav{position:fixed;left:8px;right:8px;bottom:8px;z-index:5;display:flex;overflow-x:auto;gap:4px;padding:6px;border-radius:18px;background:rgba(14,12,44,.92);border:1px solid var(--line)}
+ nav button{flex:none;padding:8px 12px;text-align:center}
+ main>section{padding:16px}
+}
+</style>
+<div id="app" hidden>
+ <aside class="card">
+  <div class="sideBot" data-bot id="mainBot"></div>
+  <div class="botName" id="botNameEl">Kharchu</div>
+  <div class="bubble" id="botSay"></div>
+  <div class="bal" id="balBox"><span class="muted">Balance</span><b id="balEl">₹0</b></div>
+  <nav role="tablist" aria-label="Sections">
+   <button role="tab" data-tab="chat" aria-selected="true">Chat</button>
+   <button role="tab" data-tab="statement">Statement</button>
+   <button role="tab" data-tab="insights">Insights</button>
+   <button role="tab" data-tab="cats">Categories</button>
+   <button role="tab" data-tab="rewards">Alerts &amp; rewards</button>
+   <button role="tab" data-tab="me">Profile</button>
+  </nav>
+ </aside>
+ <main>
+
+<style>
+#chat{display:flex;flex-direction:column;height:calc(100vh - 36px);padding:0}
+#chat .head{padding:18px 20px 0}
+#log{flex:1;overflow-y:auto;padding:8px 20px 12px;display:flex;flex-direction:column;gap:10px}
+.m{max-width:min(78%,560px);padding:10px 14px;border-radius:18px;white-space:pre-wrap;overflow-wrap:anywhere}
+.m.bot{align-self:flex-start;background:rgba(255,255,255,.08);border:1px solid var(--line);border-bottom-left-radius:6px}
+.m.me{align-self:flex-end;background:linear-gradient(135deg,var(--blue),var(--purple));border-bottom-right-radius:6px}
+.receipt{margin-top:8px;padding:10px 12px;border-radius:14px;background:rgba(0,0,0,.25);display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;font-size:14px}
+.receipt span{color:var(--mute)}
+.typing span{display:inline-block;width:7px;height:7px;margin:0 2px;border-radius:50%;background:var(--mute);animation:dot 1s infinite}
+.typing span:nth-child(2){animation-delay:.15s}.typing span:nth-child(3){animation-delay:.3s}
+@keyframes dot{50%{transform:translateY(-5px);opacity:.4}}
+#chips{display:flex;flex-wrap:wrap;gap:8px;padding:0 20px 10px}
+#chips button{min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:rgba(155,92,255,.16);font-weight:700;font-size:14px}
+#chatForm{display:flex;gap:8px;padding:12px 20px 18px;border-top:1px solid var(--line)}
+@media(max-width:860px){#chat{height:calc(100vh - 230px);min-height:420px}}
+</style>
+<section id="chat" class="card" data-panel="chat">
+ <div class="head"><h2>Chat</h2><span class="muted" id="chatHint">Try “spent 450 on food at Zomato”</span></div>
+ <div id="log" aria-live="polite"></div>
+ <div id="chips"></div>
+ <form id="chatForm"><input id="say" autocomplete="off" placeholder="Type an expense, income or saving…" aria-label="Message"><button class="btn" type="submit">Send</button></form>
+</section>
+
+<style>
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:14px}
+.tot{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:14px}
+.tot div{padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.05)}
+.tot b{display:block;font-family:Fredoka;font-size:24px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:start}
+th{color:var(--mute);font-size:13px;font-weight:800}
+td.amt{text-align:end;font-weight:800;white-space:nowrap}
+.k-expense{color:var(--bad)}.k-income{color:var(--good)}.k-saving{color:#7df0ff}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;background:rgba(155,92,255,.2);font-size:13px;font-weight:700}
+.x{min-height:36px;min-width:36px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--mute)}
+.empty{padding:30px;text-align:center;color:var(--mute)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<section id="statement" class="card" data-panel="statement" hidden>
+ <div class="head"><h2>Statement</h2><button class="btn ghost" id="copyCsv" type="button">Copy as CSV</button></div>
+ <div class="filters">
+  <select id="fMonth" aria-label="Month"></select>
+  <select id="fKind" aria-label="Type"><option value="">All types</option><option value="expense">Expenses</option><option value="income">Income</option><option value="saving">Savings</option></select>
+  <select id="fCat" aria-label="Category"></select>
+  <input id="fQ" placeholder="Search notes" aria-label="Search">
+ </div>
+ <div class="tot" id="stTot"></div>
+ <table class="stack"><thead><tr><th>Date</th><th>Type</th><th>Category</th><th>For what</th><th style="text-align:end">Amount</th><th></th></tr></thead><tbody id="stBody"></tbody></table>
+</section>
+
+<style>
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) auto;gap:10px;align-items:center;font-weight:700}
+.track{height:16px;border-radius:999px;background:rgba(255,255,255,.07);overflow:hidden}
+.fill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--blue),var(--purple));transition:width .6s}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;margin-top:16px}
+.box{padding:16px;border-radius:18px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
+.months{display:flex;gap:10px;align-items:end;height:180px;padding-top:10px}
+.mo{flex:1;display:grid;grid-template-rows:1fr auto;height:100%;text-align:center;font-size:13px;color:var(--mute)}
+.mo .pair{display:flex;gap:3px;align-items:end;justify-content:center}
+.mo .pair i{width:min(16px,40%);border-radius:6px 6px 2px 2px;display:block}
+.legend{display:flex;gap:14px;font-size:13px;color:var(--mute);margin-top:8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+.finding{font-family:Fredoka;font-size:clamp(22px,3vw,30px);margin:0 0 12px}
+</style>
+<section id="insights" class="card" data-panel="insights" hidden>
+ <div class="head"><h2>Insights</h2><span class="muted">This month vs your history</span></div>
+ <p class="finding" id="finding"></p>
+ <div class="tot" id="inTot"></div>
+ <div class="grid2">
+  <div class="box"><h3>Where your money went this month</h3><div class="bars" id="catBars"></div></div>
+  <div class="box"><h3>Last 6 months</h3><div class="months" id="months"></div><div class="legend"><span><i style="background:var(--good)"></i>Income</span><span><i style="background:var(--bad)"></i>Spent</span><span><i style="background:#7df0ff"></i>Saved</span></div></div>
+ </div>
+</section>
+
+<style>
+.catList{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.cat{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 14px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.05);font-weight:800}
+.cat small{color:var(--mute);font-weight:700}
+.addRow{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto;gap:8px}
+@media(max-width:520px){.addRow{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="cats" class="card" data-panel="cats" hidden>
+ <div class="head"><h2>Your categories</h2><span class="muted">Only you see these</span></div>
+ <div class="catList" id="catList"></div>
+ <form class="addRow" id="catForm">
+  <input id="catName" placeholder="New category, e.g. Gym" aria-label="Category name" required>
+  <select id="catKind" aria-label="Category type"><option value="expense">Expense</option><option value="saving">Saving</option><option value="income">Income</option></select>
+  <button class="btn" type="submit">Add</button>
+ </form>
+</section>
+
+<style>
+.ringWrap{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center}
+@media(max-width:520px){.ringWrap{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}}
+.ring{width:170px;height:170px}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.badge{padding:14px;border-radius:18px;text-align:center;background:rgba(255,255,255,.05);border:1px solid var(--line);font-weight:800}
+.badge.on{background:linear-gradient(135deg,rgba(255,122,217,.25),rgba(155,92,255,.3));border-color:var(--pink)}
+.badge .medal{font-family:Fredoka;font-size:30px;display:block}
+.alert{padding:12px 14px;border-radius:14px;margin-bottom:8px;font-weight:700}
+.alert.bad{background:rgba(255,107,139,.15);border:1px solid var(--bad)}
+.alert.warn{background:rgba(255,198,92,.12);border:1px solid var(--warn)}
+.alert.ok{background:rgba(70,224,168,.12);border:1px solid var(--good)}
+.setRow{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;align-items:end}
+.setRow label{font-weight:700;font-size:14px;color:var(--mute)}
+</style>
+<section id="rewards" class="card" data-panel="rewards" hidden>
+ <div class="head"><h2>Alerts &amp; rewards</h2></div>
+ <div class="grid2" style="margin-top:0">
+  <div class="box">
+   <div class="ringWrap"><svg class="ring" viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" stroke="rgba(255,255,255,.1)" stroke-width="12" fill="none"/><circle id="ringFill" cx="60" cy="60" r="50" stroke="url(#rg)" stroke-width="12" fill="none" stroke-linecap="round" stroke-dasharray="314" stroke-dashoffset="314" transform="rotate(-90 60 60)" style="transition:stroke-dashoffset .8s"/><defs><linearGradient id="rg"><stop offset="0" stop-color="#4f7cff"/><stop offset="1" stop-color="#ff7ad9"/></linearGradient></defs><text id="ringTxt" x="60" y="66" text-anchor="middle" font-family="Fredoka" font-size="22" fill="#fff">0%</text></svg>
+   <div><h3 id="goalTitle">Savings goal</h3><p class="muted" id="goalTxt" style="margin:0"></p></div></div>
+  </div>
+  <div class="box"><h3>Alerts</h3><div id="alerts"></div></div>
+ </div>
+ <div class="box" style="margin-top:16px"><h3>Badges</h3><div class="badges" id="badges"></div></div>
+ <form class="box setRow" id="ruleForm" style="margin-top:16px">
+  <div><label for="rMin">Alert me when balance drops below (₹)</label><input id="rMin" type="number" min="0" inputmode="numeric"></div>
+  <div><label for="rGoal">Reward me every time savings reach (₹)</label><input id="rGoal" type="number" min="0" inputmode="numeric"></div>
+  <button class="btn" type="submit">Save rules</button>
+ </form>
+</section>
+
+<style>
+#me form{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;align-items:end}
+#me label{font-weight:700;font-size:14px;color:var(--mute)}
+</style>
+<section id="me" class="card" data-panel="me" hidden>
+ <div class="head"><h2>Profile</h2><span class="muted" id="whoami"></span></div>
+ <form id="meForm">
+  <div><label for="pNick">What the bot calls you</label><input id="pNick"></div>
+  <div><label for="pBot">Your robot's name</label><input id="pBot"></div>
+  <div><label for="pOpen">Starting balance (₹)</label><input id="pOpen" type="number" inputmode="numeric"></div>
+  <button class="btn" type="submit">Save</button>
+ </form>
+ <p class="muted" id="storeNote" style="margin-top:18px"></p>
+ <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn ghost installBtn" type="button" hidden>Install app</button><a class="btn wa waBtn" href="#" target="_blank" rel="noopener">Share on WhatsApp</a><button class="btn ghost" id="redoSetup" type="button">Redo setup chat</button><button class="btn ghost" id="logout" type="button">Log out</button></div>
+</section>
+ </main>
+</div>
+
+<style>
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:20;padding:12px 18px;border-radius:14px;background:#1d1858;border:1px solid var(--line);font-weight:800;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.conf{position:fixed;top:-12px;z-index:30;width:10px;height:14px;border-radius:3px;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
+</style>
+<div id="iosHelp" hidden><div class="card"><h3>Add Kharchu to your iPhone</h3><ol><li>Open this page in Safari.</li><li>Tap the Share button (square with an arrow).</li><li>Choose <b>Add to Home Screen</b>, then <b>Add</b>.</li></ol><p class="muted">It opens full screen like a normal app.</p><button class="btn" id="iosClose" type="button">Got it</button></div></div>
+<div id="toast" role="status" hidden></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="/app.js"></script>
+<script src="/pwa.js"></script>
+</body>
+</html>
