@@ -2,6 +2,9 @@
 /* ---------- config ---------- */
 const SB_URL='https://tuhrpfwjiskcuenyapbn.supabase.co';
 const SB_KEY='sb_publishable_S7dNqT4elc7vnvNqnrDi9Q_IU45R3hs';
+const ON_SITE=/\.vercel\.app$/.test(location.hostname);
+const RECOVERY=/type=recovery/.test(location.hash);
+const escRe=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const inr=n=>'₹'+Math.round(Number(n)||0).toLocaleString('en-IN');
@@ -16,7 +19,7 @@ const mouse={x:0,y:0};
 (function bg(){
  if(!window.THREE)return;
  const cv=$('#bg'),R=new THREE.WebGLRenderer({canvas:cv,alpha:true,antialias:true});
- R.setPixelRatio(Math.min(devicePixelRatio,2));
+ R.setPixelRatio(Math.min(devicePixelRatio,innerWidth<700?1.5:2));
  const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(60,1,.1,200);cam.position.z=30;
  sc.fog=new THREE.Fog(0x0a0820,20,70);
  sc.add(new THREE.AmbientLight(0x6060ff,.6));
@@ -25,7 +28,7 @@ const mouse={x:0,y:0};
  const geos=[new THREE.IcosahedronGeometry(2.2,0),new THREE.TorusGeometry(1.8,.55,16,40),new THREE.OctahedronGeometry(2,0),new THREE.TorusKnotGeometry(1.3,.4,64,10),new THREE.SphereGeometry(1.6,24,24)];
  const cols=[0x4f7cff,0x9b5cff,0x6a6cff,0xc070ff,0x3fa0ff];
  const shapes=[];
- for(let i=0;i<16;i++){
+ for(let i=0;i<(innerWidth<700?10:16);i++){
   const m=new THREE.MeshStandardMaterial({color:cols[i%5],emissive:cols[(i+2)%5],emissiveIntensity:.25,metalness:.6,roughness:.25,wireframe:i%3===0,transparent:true,opacity:i%3===0?.55:.85});
   const s=new THREE.Mesh(geos[i%5],m);
   s.position.set((Math.random()-.5)*60,(Math.random()-.5)*36,-Math.random()*40);
@@ -125,19 +128,31 @@ const Cloud={
  async delTx(id){this.chk(await sb.from('exp_transactions').delete().eq('id',id))},
  async addReward(r){const x=await sb.from('exp_rewards').upsert({...r,user_id:this.u},{onConflict:'user_id,milestone',ignoreDuplicates:true}).select();return x.data?.[0]}
 };
+function initSb(){sb=window.supabase.createClient(SB_URL,SB_KEY);sb.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY')setTimeout(showReset,0)})}
 async function pickStore(){
- if(!window.supabase)return Local;
+ if(!window.supabase)return ON_SITE?null:Local;
+ if(ON_SITE){initSb();return Cloud}
  try{const c=new AbortController();const tm=setTimeout(()=>c.abort(),3500);
   const r=await fetch(SB_URL+'/rest/v1/exp_profiles?select=user_id&limit=1',{headers:{apikey:SB_KEY},signal:c.signal});clearTimeout(tm);
-  if(!r.ok)return Local;sb=window.supabase.createClient(SB_URL,SB_KEY);return Cloud}catch{return Local}
+  if(!r.ok)return Local;initSb();return Cloud}catch{return Local}
 }
 
 /* ---------- state ---------- */
 let Store,S={user:null,profile:null,cats:[],tx:[],rewards:[],up:[]},tab='chat';
 const prof=()=>S.profile||{};
 const sum=(arr,k)=>arr.filter(t=>t.kind===k).reduce((a,t)=>a+Number(t.amount),0);
-const balance=()=>Number(prof().opening_balance||0)+sum(S.tx,'income')-sum(S.tx,'expense')-sum(S.tx,'saving');
-const savedTotal=()=>sum(S.tx,'saving');
+const balance=()=>Number(prof().opening_balance||0)+sum(S.tx,'income')-sum(S.tx,'expense')-sum(S.tx,'saving')+sum(S.tx,'withdraw')-sum(S.tx,'given')+sum(S.tx,'taken');
+const savedTotal=()=>sum(S.tx,'saving')-sum(S.tx,'withdraw');
+const KL={expense:'expense',income:'income',saving:'to savings',withdraw:'from savings',given:'you gave',taken:'you took'};
+const SG={expense:'−',income:'+',saving:'',withdraw:'',given:'−',taken:'+'};
+const catKind=k=>k==='given'||k==='taken'?'person':k==='withdraw'?'saving':k;
+const peopleCats=()=>S.cats.filter(c=>c.kind==='person');
+const accCats=()=>S.cats.filter(c=>c.kind==='saving');
+const txOf=(name,kinds)=>S.tx.filter(t=>t.category===name&&kinds.includes(t.kind));
+const personNet=n=>txOf(n,['given']).reduce((a,t)=>a+Number(t.amount),0)-txOf(n,['taken']).reduce((a,t)=>a+Number(t.amount),0);
+const accBal=n=>txOf(n,['saving']).reduce((a,t)=>a+Number(t.amount),0)-txOf(n,['withdraw']).reduce((a,t)=>a+Number(t.amount),0);
+const personLine=n=>{const v=personNet(n);return v>0?`${n} owes you ${inr(v)}`:v<0?`You owe ${n} ${inr(-v)}`:`All settled with ${n}`};
+const findName=(t,pool)=>[...pool].sort((x,y)=>y.name.length-x.name.length).find(c=>new RegExp('(^|[^a-z])'+escRe(c.name.toLowerCase())+'($|[^a-z])').test(t));
 const upSum=k=>S.up.filter(x=>x.kind===k).reduce((a,x)=>a+Number(x.amount),0);
 const projected=()=>balance()+upSum('income')-upSum('expense');
 const daysTo=d=>Math.round((new Date(d+'T00:00')-new Date(today()+'T00:00'))/864e5);
@@ -149,6 +164,19 @@ function confetti(){const c=['#4f7cff','#9b5cff','#ff7ad9','#7df0ff','#ffc65c'];
 let signup=false;
 function setAuthMode(){$('#authBtn').textContent=signup?'Create account':'Log in';$('#authSwitch').textContent=signup?'Already have an account? Log in':'New here? Create your account';$('#pw').autocomplete=signup?'new-password':'current-password';$('#authMsg').textContent=''}
 $('#authSwitch').addEventListener('click',()=>{signup=!signup;setAuthMode()});
+$('#forgot').addEventListener('click',async()=>{const m=$('#authMsg'),email=$('#em').value.trim();
+ if(Store!==Cloud){m.style.color='var(--bad)';m.textContent='Password reset works on the live app link.';return}
+ if(!email){m.style.color='var(--bad)';m.textContent='Type your email above first, then tap Forgot password.';$('#em').focus();return}
+ m.style.color='';m.textContent='Sending…';
+ const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin});
+ m.style.color=error?'var(--bad)':'var(--good)';m.textContent=error?error.message:'Check your inbox for a reset link, then open it on this device.'});
+function showReset(){$('#app').hidden=true;$('#auth').hidden=false;$('#authForm').hidden=true;$('#authSwitch').hidden=true;$('#forgot').hidden=true;$('#resetForm').hidden=false;$('#newPw').focus()}
+$('#resetForm').addEventListener('submit',async e=>{e.preventDefault();const m=$('#resetMsg');m.textContent='Saving…';
+ const {data,error}=await sb.auth.updateUser({password:$('#newPw').value});
+ if(error){m.style.color='var(--bad)';m.textContent=error.message;return}
+ $('#newPw').value='';history.replaceState(null,'',location.pathname);
+ $('#resetForm').hidden=true;$('#authForm').hidden=false;$('#authSwitch').hidden=false;$('#forgot').hidden=false;m.textContent='';
+ toast('Password changed');await enter(data.user)});
 $('#authForm').addEventListener('submit',async e=>{
  e.preventDefault();const m=$('#authMsg');m.style.color='';m.textContent='One sec…';bot('hop','talk');
  try{const email=$('#em').value.trim(),pw=$('#pw').value;
@@ -170,7 +198,7 @@ async function enter(user){
 }
 
 /* ---------- tabs ---------- */
-const lines={chat:n=>`Talk to me, ${n}!`,statement:n=>`Here's every rupee, ${n}.`,insights:n=>`Let's see where it goes…`,cats:n=>`Your own categories!`,rewards:n=>`Goals & shiny badges!`,me:n=>`That's you, ${n}.`,upcoming:n=>`What's coming up, ${n}?`};
+const lines={chat:n=>`Talk to me, ${n}!`,statement:n=>`Here's every rupee, ${n}.`,insights:n=>`Let's see where it goes…`,cats:n=>`Your own categories!`,rewards:n=>`Goals & shiny badges!`,me:n=>`That's you, ${n}.`,upcoming:n=>`What's coming up, ${n}?`,people:n=>`Who owes whom?`,savings:n=>`Your money stash!`};
 function show(t){
  tab=t;for(const b of $$('nav button'))b.setAttribute('aria-selected',b.dataset.tab===t);
  for(const p of $$('[data-panel]'))p.hidden=p.dataset.panel!==t;
@@ -187,8 +215,8 @@ function say(text,extra=''){
  const t=add('ai','<span class="typing"><span></span><span></span><span></span></span>');bot(null,'talk');
  return new Promise(r=>setTimeout(()=>{t.innerHTML=esc(text)+extra;log.scrollTop=log.scrollHeight;r()},420))
 }
-function chips(list,fn){const c=$('#chips');c.innerHTML=list.map((x,i)=>`<button type="button" data-i="${i}">${esc(x)}</button>`).join('');for(const b of c.querySelectorAll('button'))b.onclick=()=>{const v=list[b.dataset.i];c.innerHTML='';fn?fn(v):handle(v)}}
-function quickChips(){chips(['Spent 250 on food','Got salary 50000','Saved 2000','Rent 15000 due on 1st','Upcoming','Balance'])}
+function chips(list,fn){const c=$('#chips');c.innerHTML=list.map((x,i)=>`<button type="button" data-i="${i}">${esc(x)}</button>`).join('');for(const b of c.querySelectorAll('button'))b.onclick=()=>{const v=list[b.dataset.i];c.innerHTML='';fn?fn(v):run(v)}}
+function quickChips(){chips(['Spent 250 on food','Gave 500 to Abhi','Saved 2000','Took out 1000 from savings','Rent 15000 due on 1st','Balance',...(window.kharchuCanInstall?.()?['Install app']:[])])}
 
 let onb=null,pend=null;
 const steps=[
@@ -219,7 +247,7 @@ async function onbAnswer(text){
   if(!S.cats.some(c=>c.kind==='income'))S.cats.push(await Store.addCat({name:'Income',kind:'income'}));
  }catch(e){await say('Hmm, I could not save that: '+e.message);return}
  renderAll();bot('hop','grin');confetti();
- await say(`All set, ${p.user_nickname}! Your categories: ${p.cats.join(', ')}. I'll alert you below ${inr(p.min_balance)} and reward you every ${inr(p.reward_goal)} saved.\n\nNow just tell me things like “spent 300 on food” or “got 5000 from freelancing”.`);
+ await say(`All set, ${p.user_nickname}! Your categories: ${p.cats.join(', ')}. I'll alert you below ${inr(p.min_balance)} and reward you every ${inr(p.reward_goal)} saved.\n\nNow just tell me things like “spent 300 on food”, “gave 500 to Abhi” or “took out 2000 from savings”.`);
  quickChips();
 }
 
@@ -253,15 +281,19 @@ async function handle(text){
  if(pend){
   if(/^(cancel|no|stop|nevermind)/.test(t)){pend=null;await say('Okay, dropped it.');return quickChips()}
   if(pend.need==='amount'){const a=parseAmt(t);if(!a){await say('How much was it? Just the number.');return}pend.amount=a;return next()}
-  if(pend.need==='category'){const c=S.cats.find(c=>c.name.toLowerCase()===t)||{name:text.trim()[0].toUpperCase()+text.trim().slice(1),fresh:true};pend.category=c.name;if(c.fresh&&!S.cats.some(x=>x.name.toLowerCase()===t)){S.cats.push(await Store.addCat({name:c.name,kind:pend.kind}));toast(`New category “${c.name}” added`)}return next()}
+  if(pend.need==='category'){const ck=catKind(pend.kind),c=S.cats.find(c=>c.kind===ck&&c.name.toLowerCase()===t)||{name:text.trim()[0].toUpperCase()+text.trim().slice(1),fresh:true};pend.category=c.name;if(c.fresh){S.cats.push(await Store.addCat({name:c.name,kind:ck}));toast(ck==='person'?`Added ${c.name} to People`:ck==='saving'?`New savings account “${c.name}”`:`New category “${c.name}” added`)}return next()}
   if(pend.need==='note'){if(!/^skip$/.test(t))pend.note=text;return next()}
   if(pend.need==='due'){const d=parseDue(t).date;if(!d){await say('When is it due? Try “tomorrow”, “in 5 days” or “on 1st jan”.');return}pend.due_date=d;return next()}
  }
  if(/^(help|hi|hello|hey)\b/.test(t)){await say(`Tell me any money moment, ${prof().user_nickname}:\n• “spent 450 on food at zomato”\n• “got salary 60k”\n• “saved 2000 in SIP”\n• “paid 500 to Naman yesterday”\nAsk me “balance”, “where do I spend most?”, “this month” or “undo”.`);return quickChips()}
+ {const who=findName(t,peopleCats());if(who&&/\b(balance|owe|owes|hisa+b|kitna|status|ledger|account|summary)\b/.test(t)){const h=txOf(who.name,['given','taken']).slice(0,5).map(x=>`• ${x.txn_date}: ${x.kind==='given'?'you gave':'you took'} ${inr(x.amount)}${x.note?' ('+x.note+')':''}`).join('\n');await say(`${personLine(who.name)}.${h?'\n\nRecent:\n'+h:''}`);return quickChips()}}
+ if(/\b(savings?|fd|stash)\b.*\b(balance|kitna|total|how much|left)\b|how much (have i|did i) saved?/.test(t)){const ac=accCats();await say(ac.length?`You have ${inr(savedTotal())} in savings.\n${ac.map(c=>`• ${c.name}: ${inr(accBal(c.name))}`).join('\n')}`:'You have no savings accounts yet. Add one in the Savings tab.');return quickChips()}
  if(/balance|kitna|how much.*(left|have)/.test(t)){await say(`You have ${inr(balance())} right now.${balance()<prof().min_balance?` That's below your minimum of ${inr(prof().min_balance)} — careful!`:''}`);return quickChips()}
  if(/most|top|where.*spend|biggest/.test(t)){const g=groupMonth();if(!g.length){await say('No expenses this month yet!');return quickChips()}const tot=g.reduce((a,x)=>a+x[1],0);await say(`This month you spend most on ${g[0][0]}: ${inr(g[0][1])} (${Math.round(g[0][1]/tot*100)}% of spending).${g[1]?` Next is ${g[1][0]} at ${inr(g[1][1])}.`:''}`);return quickChips()}
  if(/this month|summary|report/.test(t)){const m=S.tx.filter(x=>monthKey(x.txn_date)===monthKey(today()));await say(`This month: earned ${inr(sum(m,'income'))}, spent ${inr(sum(m,'expense'))}, saved ${inr(sum(m,'saving'))}.`);return quickChips()}
  if(/^(upcoming|what'?s (due|coming)|due|bills)\b/.test(t)){await listUpcoming();return quickChips()}
+ if(/^install( the)? app\b/.test(t)){window.kharchuInstall?.();await say('Follow the steps on screen to add me to your home screen.');return quickChips()}
+ {const sp=parseSpecial(text);if(sp){if(sp.newPerson){S.cats.push(await Store.addCat({name:sp.newPerson,kind:'person'}));toast(`Added ${sp.newPerson} to People`);sp.category=sp.newPerson;delete sp.newPerson}pend={...sp,need:null};return next()}}
  if(isUpcoming(t)){const u=parseUpcoming(text);pend={...u,up:true,need:null};return next()}
  if(/^undo/.test(t)){const l=[...S.tx].sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at)))[0];if(!l){await say('Nothing to undo.');return quickChips()}await Store.delTx(l.id);S.tx=S.tx.filter(x=>x.id!==l.id);renderAll();await say(`Removed ${inr(l.amount)} · ${l.category}.`);return quickChips()}
  const ai=await askAI(text);
@@ -276,22 +308,27 @@ async function handle(text){
  const p=parseTx(text);pend={...p,need:null};return next();
 }
 async function next(){
- const p=pend,word={expense:'expense',income:'income',saving:'saving'}[p.kind];
+ const p=pend,word={expense:'expense',income:'income',saving:'saving',withdraw:'withdrawal',given:'payment',taken:'amount'}[p.kind];
  if(!p.amount){p.need='amount';await say(`Got it — ${p.kind==='expense'?'an':'a'} ${word}. How much was it?`);return chips(['100','500','1000','5000'])}
- if(!p.category){p.need='category';const pool=S.cats.filter(c=>c.kind===p.kind).map(c=>c.name);await say(`Which category is this ${word} of ${inr(p.amount)}?${pool.length?'':' Type a new one.'}`);return chips(pool.length?pool:[p.kind==='income'?'Income':p.kind==='saving'?'Saving':'Other'])}
- if(!p.note&&p.need!=='note'){p.need='note';await say(`And what was it for?`);return chips(['skip'])}
+ if(!p.category){p.need='category';const ck=catKind(p.kind),pool=S.cats.filter(c=>c.kind===ck).map(c=>c.name);
+  const q=ck==='person'?(p.kind==='given'?`Who did you give ${inr(p.amount)} to?`:`Who did you take ${inr(p.amount)} from?`):p.kind==='withdraw'?`Which savings account did you take ${inr(p.amount)} out of?`:`Which category is this ${word} of ${inr(p.amount)}?`;
+  await say(q+(pool.length?'':' Type a name.'));return chips(pool.length?pool:[ck==='person'?'Abhi':ck==='saving'?'Saving':p.kind==='income'?'Income':'Other'])}
+ if(!p.note&&p.need!=='note'&&!['given','taken','withdraw'].includes(p.kind)){p.need='note';await say(`And what was it for?`);return chips(['skip'])}
  if(p.up&&!p.due_date){p.need='due';await say(`When is this ${word} due?`);return chips(['Tomorrow','In 7 days','On 1st'])}
+ if(p.note&&p.category&&p.note.toLowerCase().replace(/[^a-z0-9 ]/g,'').trim()===String(p.category).toLowerCase())p.note='';
  pend=null;
  if(p.up)return saveUpcoming(p);
  let row;try{row=await Store.addTx({kind:p.kind,amount:p.amount,category:p.category,note:p.note||'',txn_date:p.txn_date})}catch(e){await say('Could not save: '+e.message);return}
  S.tx.unshift(row);renderAll();bot('hop','smile');
- const head={expense:'Noted that expense',income:'Yay, money in',saving:'Proud of you — saved'}[p.kind];
- await say(`${head}!`,`<div class="receipt"><span>Type</span><b class="k-${p.kind}">${p.kind}</b><span>Amount</span><b>${inr(p.amount)}</b><span>Category</span><b>${esc(p.category)}</b><span>For</span><b>${esc(p.note||'—')}</b><span>Date</span><b>${esc(p.txn_date)}</b><span>Balance</span><b>${inr(balance())}</b></div>`);
+ const head={expense:'Noted that expense',income:'Yay, money in',saving:'Proud of you — saved',withdraw:'Taken out of savings',given:`Noted — you gave money to ${p.category}`,taken:`Noted — you took money from ${p.category}`}[p.kind];
+ const extra=catKind(p.kind)==='person'?`<span>${esc(p.category)}</span><b>${esc(personLine(p.category))}</b>`:catKind(p.kind)==='saving'?`<span>${esc(p.category)}</span><b>${inr(accBal(p.category))} left in it</b>`:'';
+ await say(`${head}!`,`<div class="receipt"><span>Type</span><b class="k-${p.kind}">${KL[p.kind]}</b><span>Amount</span><b>${inr(p.amount)}</b><span>${catKind(p.kind)==='person'?'Person':catKind(p.kind)==='saving'?'Account':'Category'}</span><b>${esc(p.category)}</b><span>For</span><b>${esc(p.note||'—')}</b><span>Date</span><b>${esc(p.txn_date)}</b><span>Balance</span><b>${inr(balance())}</b>${extra}</div>`);
+ if(p.kind==='withdraw'&&accBal(p.category)<0)await say(`Careful: that's more than you had in ${p.category}. It now shows ${inr(accBal(p.category))}.`);
  await checkRules(p);quickChips();
 }
 async function checkRules(p){
  const pr=prof(),b=balance();
- if(pr.min_balance&&b<pr.min_balance&&p.kind!=='income'){bot('hop','worry');await say(`Alert, ${pr.user_nickname}! Your balance is ${inr(b)}, below your minimum of ${inr(pr.min_balance)}. Maybe slow down on spending for a bit?`);botSay('Balance is low!')}
+ if(pr.min_balance&&b<pr.min_balance&&['expense','saving','given'].includes(p.kind)){bot('hop','worry');await say(`Alert, ${pr.user_nickname}! Your balance is ${inr(b)}, below your minimum of ${inr(pr.min_balance)}. Maybe slow down on spending for a bit?`);botSay('Balance is low!')}
  if(pr.reward_goal>0){
   const lvl=Math.floor(savedTotal()/pr.reward_goal);
   for(let i=1;i<=lvl;i++){const ms=i*pr.reward_goal;if(!S.rewards.some(r=>Number(r.milestone)===ms)){const r=await Store.addReward({milestone:ms,title:`Saved ${inr(ms)}`});if(r)S.rewards.push(r);confetti();bot('spin','grin');await say(`REWARD UNLOCKED! You've saved ${inr(ms)} in total, ${pr.user_nickname}. New badge in Alerts & rewards!`);botSay('You earned a badge!')}}
@@ -315,8 +352,34 @@ async function askAI(text){
   return await r.json();
  }catch{return null}finally{wait.remove()}
 }
-$('#chatForm').addEventListener('submit',e=>{e.preventDefault();const v=$('#say').value;$('#say').value='';handle(v)});
+let Q=Promise.resolve();
+const run=v=>{Q=Q.then(()=>handle(v)).catch(e=>{console.error(e);pend=null;say('Oops, that did not save: '+(e.message||'network problem')+'. Please try again.')})};
+$('#chatForm').addEventListener('submit',e=>{e.preventDefault();const v=$('#say').value;$('#say').value='';run(v)});
 $('#say').addEventListener('input',()=>bot(null,'talk'));
+
+/* ---------- people ledger + savings withdrawals in chat ---------- */
+const STOP=new Set(['me','my','him','her','them','the','a','an','savings','saving','account','bank','fd','rd','office','work','job','salary','company','client','shop','store','zomato','swiggy','amazon','flipkart','myntra','uber','ola','rapido','home','house','rent','college','school','emergency','piggy','wallet','upi','paytm','gpay','phonepe']);
+const capW=w=>w[0].toUpperCase()+w.slice(1);
+function parseSpecial(text){
+ const t=text.toLowerCase(),base=parseTx(text),amount=parseAmt(t),who=findName(t,peopleCats());
+ const clean=n=>String(base.note||'').replace(new RegExp('(^|\\s)'+escRe((n||'').toLowerCase())+'(\\s|$)','i'),' ').replace(/\b(gave|given|give|lent|lend|udhaa?r|returned|back|sent|transferred|diye|diya|de|bheje|bheja|took|taken|borrowed|liye|liya|le|mile|mila|withdrew|withdraw|withdrawn|out|take|nikale|nikala|nikal|ne|me|my|of|account|savings?)\b/gi,' ').replace(/\s+/g,' ').trim();
+ const mk=(kind,category,extra={})=>({kind,amount,category,note:clean(category||extra.newPerson),txn_date:base.txn_date,...extra});
+ if(/\b(withdr\w*|took out|take out|taken out|nikal\w*)\b/.test(t)||(!who&&/\b(took|taken|used|got|liye|liya)\b/.test(t)&&/\bfrom\s+(my\s+)?(savings?|fd|rd|piggy|emergency|stash)\b/.test(t))){
+  const ac=accCats(),a=findName(t,ac)||(ac.length===1?ac[0]:null)||(/\bsavings?\b/.test(t)?ac.find(c=>/sav/i.test(c.name)):null);
+  return mk('withdraw',a?a.name:null);
+ }
+ if(who){
+  const nm=escRe(who.name.toLowerCase());
+  if(new RegExp(nm+'\\s+(gave|returned|paid|sent|ne\\s+(diye|diya|bheje|lautaye))').test(t))return mk('taken',who.name);
+  if(/\b(gave|given|give|lent|lend|udhaa?r|returned|paid|pay|sent|transferred|diye|diya|de diye|bheje|bheja)\b/.test(t)&&!/\bfrom\b/.test(t))return mk('given',who.name);
+  if(/\b(took|taken|borrowed|got|received|got back|liye|liya|le liye|mile|mila)\b/.test(t))return mk('taken',who.name);
+  return null;
+ }
+ let m;
+ if(/\b(gave|lent|lend|udhaa?r|sent|transferred|diye|diya)\b/.test(t)&&(m=t.match(/\bto\s+([a-z]{2,20})\b/))&&!STOP.has(m[1]))return mk('given',null,{newPerson:capW(m[1])});
+ if(/\b(borrowed|udhaa?r|took|liye|liya)\b/.test(t)&&(m=t.match(/\bfrom\s+([a-z]{2,20})\b/))&&!STOP.has(m[1]))return mk('taken',null,{newPerson:capW(m[1])});
+ return null;
+}
 
 /* ---------- upcoming ---------- */
 const MON=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
@@ -339,6 +402,7 @@ function parseDue(text){
  return {date:null,rest:text};
 }
 function isUpcoming(t){
+ if(/\b(gave|lent|borrowed|took|withdr\w*|took out|nikal\w*)\b/.test(t)&&!/\b(will|have to|need to|going to|due)\b/.test(t))return false;
  if(/\b(saved|spent|paid|bought|got|received)\b/.test(t)&&!/\b(upcoming|due|will|have to|need to|going to|expect)/.test(t))return false;
  if(/\b(upcoming|due|will (pay|get|receive|spend|give)|have to (pay|give)|need to (pay|give)|going to (pay|get|spend|receive)|expect(ed|ing)?|to be paid|to receive|plan(ned)? to (pay|spend)|bill (is )?due|next (week|month)|tomorrow|day after tomorrow|in \d+ (days?|weeks?|months?)|dena hai|milega|milenge|aayega)\b/.test(t))return true;
  if(/\b(spent|paid|bought|got|received|saved|gave|diye|diya|kiya|kharcha|ordered|invested)\b/.test(t))return false;
@@ -367,8 +431,9 @@ async function dueNudge(){
  const soon=S.up.filter(x=>daysTo(x.due_date)<=3);if(!soon.length)return;
  bot('wave','talk');await say(`Reminder: ${soon.map(x=>`${x.category} ${inr(x.amount)} (${dueLabel(x.due_date).toLowerCase()})`).join(', ')}. Tap Done in Upcoming once it happens.`);
 }
+const doneBusy=new Set();
 async function markDone(id){
- const x=S.up.find(u=>u.id===id);if(!x)return;
+ const x=S.up.find(u=>u.id===id);if(!x||doneBusy.has(id))return;doneBusy.add(id);setTimeout(()=>doneBusy.delete(id),4000);
  let row;try{row=await Store.addTx({kind:x.kind,amount:x.amount,category:x.category,note:x.note||'',txn_date:today()});await Store.updUp(id,{status:'done',done_txn_id:row.id})}catch(e){toast('Could not save: '+e.message);return}
  S.tx.unshift(row);S.up=S.up.filter(u=>u.id!==id);renderAll();bot('hop','grin');toast(`Moved to statement: ${inr(x.amount)} ${x.category}`);
  await checkRules({kind:x.kind,category:x.category});
@@ -389,20 +454,61 @@ $('#upForm').addEventListener('submit',async e=>{e.preventDefault();const amount
  try{const row=await Store.addUp({kind:$('#uKind').value,amount,category:$('#uCat').value,note:$('#uNote').value.trim(),due_date:$('#uDate').value});S.up.push(row);S.up.sort((a,b)=>a.due_date.localeCompare(b.due_date))}catch(err){return toast('Could not save: '+err.message)}
  $('#uAmt').value='';$('#uNote').value='';renderAll();bot('hop','grin');toast('Added to upcoming')});
 
+/* ---------- People & Savings tabs ---------- */
+const openHist=new Set();
+function histHtml(name,kinds){const rows=txOf(name,kinds);return rows.length?rows.slice(0,30).map(x=>`<div><span>${esc(x.txn_date)} · ${esc(KL[x.kind])}${x.note?' · '+esc(x.note):''}</span><b class="k-${esc(x.kind)}">${inr(x.amount)}</b></div>`).join(''):'<p class="muted">No entries yet.</p>'}
+function renderPeople(){
+ const ps=peopleCats(),nets=ps.map(c=>personNet(c.name)),owed=nets.filter(v=>v>0).reduce((a,v)=>a+v,0),owe=-nets.filter(v=>v<0).reduce((a,v)=>a+v,0);
+ $('#pTot').innerHTML=`<div><span class="muted">People owe you</span><b class="pos">${inr(owed)}</b></div><div><span class="muted">You owe people</span><b class="neg">${inr(owe)}</b></div><div><span class="muted">Net</span><b class="${owed-owe<0?'neg':'pos'}">${owed-owe<0?'−':''}${inr(Math.abs(owed-owe))}</b></div>`;
+ $('#pList').innerHTML=ps.length?ps.map(c=>{const v=personNet(c.name),id=esc(c.id);return `<div class="pc"><div class="top"><span class="nm">${esc(c.name)}</span><span class="net ${v>0?'pos':v<0?'neg':''}">${v<0?'−':''}${inr(Math.abs(v))}</span></div><span class="muted">${esc(personLine(c.name))}</span><div class="row"><button data-pg="${id}">I gave</button><button data-pt="${id}">I took</button><button data-ph="${id}">${openHist.has(c.id)?'Hide':'History'}</button><button class="x" data-pdel="${id}" aria-label="Remove ${esc(c.name)}">✕</button></div>${openHist.has(c.id)?`<div class="hist">${histHtml(c.name,['given','taken'])}</div>`:''}</div>`}).join(''):'<p class="muted">No people yet. Add someone below, or just tell me “gave 500 to Abhi”.</p>';
+ const cur=$('#pWho').value;$('#pWho').innerHTML=ps.map(c=>`<option>${esc(c.name)}</option>`).join('');if(ps.some(c=>c.name===cur))$('#pWho').value=cur;
+ $('#pTxForm').hidden=!ps.length;
+}
+function renderSavings(){
+ const ac=accCats();
+ $('#sTot').innerHTML=`<div><span class="muted">Total in savings</span><b class="k-saving">${inr(savedTotal())}</b></div><div><span class="muted">Put in, all time</span><b>${inr(sum(S.tx,'saving'))}</b></div><div><span class="muted">Taken out, all time</span><b>${inr(sum(S.tx,'withdraw'))}</b></div>`;
+ $('#sList').innerHTML=ac.length?ac.map(c=>{const v=accBal(c.name),id=esc(c.id);return `<div class="pc"><div class="top"><span class="nm">${esc(c.name)}</span><span class="net ${v<0?'neg':'k-saving'}">${v<0?'−':''}${inr(Math.abs(v))}</span></div><div class="row"><button data-si="${id}">Put in</button><button data-so="${id}">Take out</button><button data-sh="${id}">${openHist.has(c.id)?'Hide':'History'}</button></div>${openHist.has(c.id)?`<div class="hist">${histHtml(c.name,['saving','withdraw'])}</div>`:''}</div>`}).join(''):'<p class="muted">No savings accounts yet. Add one below, e.g. “FD” or “Emergency fund”.</p>';
+ const cur=$('#sAcc').value;$('#sAcc').innerHTML=ac.map(c=>`<option>${esc(c.name)}</option>`).join('');if(ac.some(c=>c.name===cur))$('#sAcc').value=cur;
+ $('#sTxForm').hidden=!ac.length;
+}
+const catById=id=>S.cats.find(c=>c.id===id);
+$('#pList').addEventListener('click',async e=>{const d=e.target.dataset||{},c=catById(d.pg||d.pt||d.ph||d.pdel);if(!c)return;
+ if(d.ph){openHist.has(c.id)?openHist.delete(c.id):openHist.add(c.id);return renderPeople()}
+ if(d.pdel){if(personNet(c.name)!==0&&!$('#pList').dataset.warned){$('#pList').dataset.warned=1;toast('Tap ✕ again to remove. Their entries stay in your statement.');return}await Store.delCat(c.id);S.cats=S.cats.filter(x=>x.id!==c.id);delete $('#pList').dataset.warned;return renderAll()}
+ $('#pWho').value=c.name;$('#pDir').value=d.pg?'given':'taken';$('#pAmt').focus();$('#pTxForm').scrollIntoView({behavior:'smooth',block:'center'})});
+$('#sList').addEventListener('click',e=>{const d=e.target.dataset||{},c=catById(d.si||d.so||d.sh);if(!c)return;
+ if(d.sh){openHist.has(c.id)?openHist.delete(c.id):openHist.add(c.id);return renderSavings()}
+ $('#sAcc').value=c.name;$('#sDir').value=d.si?'saving':'withdraw';$('#sAmt').focus();$('#sTxForm').scrollIntoView({behavior:'smooth',block:'center'})});
+async function quickTx(kind,category,amount,note){
+ if(!(amount>0)||!category)return false;
+ let row;try{row=await Store.addTx({kind,amount,category,note,txn_date:today()})}catch(err){toast('Could not save: '+err.message);return false}
+ S.tx.unshift(row);renderAll();bot('hop','grin');await checkRules({kind,category});return true;
+}
+$('#pTxForm').addEventListener('submit',async e=>{e.preventDefault();const btn=e.submitter;if(btn)btn.disabled=true;
+ const ok=await quickTx($('#pDir').value,$('#pWho').value,+$('#pAmt').value,$('#pNote').value.trim());
+ if(btn)btn.disabled=false;if(ok){$('#pAmt').value='';$('#pNote').value='';toast(personLine($('#pWho').value))}});
+$('#sTxForm').addEventListener('submit',async e=>{e.preventDefault();const btn=e.submitter;if(btn)btn.disabled=true;
+ const ok=await quickTx($('#sDir').value,$('#sAcc').value,+$('#sAmt').value,$('#sNote').value.trim());
+ if(btn)btn.disabled=false;if(ok){$('#sAmt').value='';$('#sNote').value='';toast(`${$('#sAcc').value}: ${inr(accBal($('#sAcc').value))}`)}});
+async function addNamed(input,kind,label){const n=input.value.trim();if(!n)return;if(S.cats.some(c=>c.kind===kind&&c.name.toLowerCase()===n.toLowerCase()))return toast(`You already have ${n}`);
+ try{S.cats.push(await Store.addCat({name:capW(n),kind}))}catch(err){return toast('Could not save: '+err.message)}input.value='';renderAll();bot('hop','grin');botSay(`Added ${capW(n)}!`)}
+$('#pAddForm').addEventListener('submit',e=>{e.preventDefault();addNamed($('#pNew'),'person')});
+$('#sAddForm').addEventListener('submit',e=>{e.preventDefault();addNamed($('#sNew'),'saving')});
+
 /* ---------- renders ---------- */
 function renderAll(){
  const pr=prof();
  $('#botNameEl').textContent=pr.bot_name||'Kharchu';
  const b=balance();$('#balEl').textContent=inr(b);$('#balBox').classList.toggle('low',!!pr.min_balance&&b<pr.min_balance);
- if(tab==='statement')renderStatement();if(tab==='insights')renderInsights();if(tab==='cats')renderCats();if(tab==='rewards')renderRewards();if(tab==='me')renderMe();if(tab==='upcoming')renderUpcoming();
+ if(tab==='statement')renderStatement();if(tab==='insights')renderInsights();if(tab==='cats')renderCats();if(tab==='rewards')renderRewards();if(tab==='me')renderMe();if(tab==='upcoming')renderUpcoming();if(tab==='people')renderPeople();if(tab==='savings')renderSavings();
 }
 function renderStatement(){
  const months=[...new Set(S.tx.map(t=>monthKey(t.txn_date)))].sort().reverse();
  const fm=$('#fMonth'),cur=fm.value;fm.innerHTML='<option value="">All months</option>'+months.map(m=>`<option value="${esc(m)}">${new Date(m+'-01T00:00').toLocaleString('en-IN',{month:'long',year:'numeric'})}</option>`).join('');fm.value=months.includes(cur)?cur:'';
  const fc=$('#fCat'),cc=fc.value,names=[...new Set([...S.cats.map(c=>c.name),...S.tx.map(t=>t.category)])];fc.innerHTML='<option value="">All categories</option>'+names.map(n=>`<option>${esc(n)}</option>`).join('');fc.value=names.includes(cc)?cc:'';
  const q=$('#fQ').value.toLowerCase(),rows=S.tx.filter(t=>(!fm.value||monthKey(t.txn_date)===fm.value)&&(!$('#fKind').value||t.kind===$('#fKind').value)&&(!fc.value||t.category===fc.value)&&(!q||(t.note+' '+t.category).toLowerCase().includes(q)));
- $('#stTot').innerHTML=[['Income',sum(rows,'income'),'k-income'],['Spent',sum(rows,'expense'),'k-expense'],['Saved',sum(rows,'saving'),'k-saving'],['Balance now',balance(),'']].map(([l,v,c])=>`<div><span class="muted">${l}</span><b class="${c}">${inr(v)}</b></div>`).join('');
- $('#stBody').innerHTML=rows.length?rows.map(t=>`<tr><td data-l="Date">${esc(t.txn_date)}</td><td data-l="Type" class="k-${esc(t.kind)}">${esc(t.kind)}</td><td data-l="Category"><span class="pill">${esc(t.category)}</span></td><td data-l="For what">${esc(t.note||'—')}</td><td data-l="Amount" class="amt k-${esc(t.kind)}">${t.kind==='expense'?'−':t.kind==='income'?'+':''}${inr(t.amount)}</td><td><button class="x" data-del="${esc(t.id)}" aria-label="Delete entry">✕</button></td></tr>`).join(''):`<tr><td colspan="6" class="empty">Nothing here yet — tell the bot about your first expense.</td></tr>`;
+ $('#stTot').innerHTML=[['Income',sum(rows,'income'),'k-income'],['Spent',sum(rows,'expense'),'k-expense'],['Saved (net)',sum(rows,'saving')-sum(rows,'withdraw'),'k-saving'],['Balance now',balance(),'']].map(([l,v,c])=>`<div><span class="muted">${l}</span><b class="${c}">${inr(v)}</b></div>`).join('');
+ $('#stBody').innerHTML=rows.length?rows.map(t=>`<tr><td data-l="Date">${esc(t.txn_date)}</td><td data-l="Type" class="k-${esc(t.kind)}">${esc(KL[t.kind]||t.kind)}</td><td data-l="Category"><span class="pill">${esc(t.category)}</span></td><td data-l="For what">${esc(t.note||'—')}</td><td data-l="Amount" class="amt k-${esc(t.kind)}">${SG[t.kind]??''}${inr(t.amount)}</td><td><button class="x" data-del="${esc(t.id)}" aria-label="Delete entry">✕</button></td></tr>`).join(''):`<tr><td colspan="6" class="empty">Nothing here yet — tell the bot about your first expense.</td></tr>`;
  window._rows=rows;
 }
 $('#stBody').addEventListener('click',async e=>{const id=e.target.dataset?.del;if(!id)return;await Store.delTx(id);S.tx=S.tx.filter(t=>t.id!==id);renderAll();toast('Entry deleted')});
@@ -419,8 +525,8 @@ function renderInsights(){
  $('#months').innerHTML=data.map(([k,i,e,s])=>`<div class="mo"><div class="pair"><i style="height:${i/max*100}%;background:var(--good)" title="Income ${inr(i)}"></i><i style="height:${e/max*100}%;background:var(--bad)" title="Spent ${inr(e)}"></i><i style="height:${s/max*100}%;background:#7df0ff" title="Saved ${inr(s)}"></i></div><span>${new Date(k+'-01T00:00').toLocaleString('en-IN',{month:'short'})}</span></div>`).join('');
 }
 function renderCats(){
- const k={expense:'spend',income:'income',saving:'saving'};
- $('#catList').innerHTML=S.cats.length?S.cats.map(c=>{const used=S.tx.filter(t=>t.category===c.name).reduce((a,t)=>a+Number(t.amount),0);return `<span class="cat">${esc(c.name)} <small>${k[c.kind]} · ${inr(used)}</small><button class="x" data-cat="${esc(c.id)}" aria-label="Remove ${esc(c.name)}">✕</button></span>`}).join(''):'<p class="muted">No categories yet.</p>';
+ const k={expense:'spend',income:'income',saving:'savings account',person:'person'};
+ $('#catList').innerHTML=S.cats.length?S.cats.map(c=>{const used=c.kind==='person'?personNet(c.name):c.kind==='saving'?accBal(c.name):S.tx.filter(t=>t.category===c.name&&t.kind===c.kind).reduce((a,t)=>a+Number(t.amount),0);return `<span class="cat">${esc(c.name)} <small>${k[c.kind]} · ${inr(used)}</small><button class="x" data-cat="${esc(c.id)}" aria-label="Remove ${esc(c.name)}">✕</button></span>`}).join(''):'<p class="muted">No categories yet.</p>';
 }
 $('#catList').addEventListener('click',async e=>{const id=e.target.dataset?.cat;if(!id)return;await Store.delCat(id);S.cats=S.cats.filter(c=>c.id!==id);renderCats();toast('Category removed (old entries keep their name)')});
 $('#catForm').addEventListener('submit',async e=>{e.preventDefault();const n=$('#catName').value.trim();if(!n)return;if(S.cats.some(c=>c.name.toLowerCase()===n.toLowerCase()))return toast('You already have that one');S.cats.push(await Store.addCat({name:n[0].toUpperCase()+n.slice(1),kind:$('#catKind').value}));$('#catName').value='';renderCats();bot('hop','grin');botSay(`Added ${n}!`)});
@@ -450,8 +556,10 @@ $('#logout').addEventListener('click',async()=>{await Store.signOut();S={user:nu
 /* ---------- boot ---------- */
 (async()=>{
  Store=await pickStore();
+ if(!Store){$('#auth').hidden=false;setAuthMode();$('#authBtn').disabled=true;const m=$('#authMsg');m.style.color='var(--bad)';m.textContent='Could not reach the server. Check your internet connection and reload the page.';return}
  $('#modeTag').textContent=Store.mode==='cloud'?'Secure cloud accounts':'Offline mode: accounts and data stay in this browser';
  let u=null;try{u=await Store.restore()}catch{}
+ if(RECOVERY&&Store===Cloud){showReset();return}
  if(u){try{await enter(u);return}catch(e){toast(e.message)}}
  $('#auth').hidden=false;setAuthMode();
 })();

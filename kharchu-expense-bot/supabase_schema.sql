@@ -50,3 +50,11 @@ create table if not exists public.exp_upcoming (
 create index if not exists exp_upcoming_user_due on public.exp_upcoming(user_id, status, due_date);
 alter table public.exp_upcoming enable row level security;
 create policy "own upcoming" on public.exp_upcoming for all using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
+
+-- People ledger and savings withdrawals (new entry kinds) + indexes
+alter table public.exp_transactions drop constraint if exists exp_transactions_kind_check;
+alter table public.exp_transactions add constraint exp_transactions_kind_check check (kind in ('expense','income','saving','withdraw','given','taken'));
+alter table public.exp_categories drop constraint if exists exp_categories_kind_check;
+alter table public.exp_categories add constraint exp_categories_kind_check check (kind in ('expense','income','saving','person'));
+create index if not exists exp_categories_user on public.exp_categories(user_id);
+create index if not exists exp_upcoming_done_txn on public.exp_upcoming(done_txn_id);

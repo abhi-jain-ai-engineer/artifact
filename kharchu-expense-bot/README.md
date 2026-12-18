@@ -9,7 +9,10 @@ A chatbot expense keeper. A cute robot (its eyes and body follow your cursor) si
 - Setup chat: what the bot calls you, the robot's name, your own categories, starting balance, minimum-balance alert, savings reward goal
 - Chat parsing: "spent 450 on food at zomato", "got salary 60k", "saved 2000 in SIP", "paid 500 to Naman yesterday"; asks for anything missing
 - Upcoming: planned expenses and income with due dates (chat "rent 15000 due on 1st jan" or the form), reminders when due within 3 days, projected balance with a minimum-balance warning, and a Done button that moves the item into the statement
-- Tabs: Chat, Upcoming, Statement (filters, search, copy as CSV), Insights, Categories, Alerts & rewards (badges, confetti), Profile
+- People ledger: "gave 500 to Abhi", "took 200 from Abhi", "Abhi gave me 100", "abhi balance"; People tab shows who owes whom with history
+- Savings accounts: put money in and take it out ("took out 2000 from savings"), balance per account (FD, Emergency fund...)
+- Install help for every platform (WhatsApp/Instagram in-app browsers, Android Chrome, Samsung Internet, iPhone Safari/Chrome, desktop); password reset by email
+- Tabs: Chat, Upcoming, People, Savings, Statement (filters, search, copy as CSV), Insights, Categories, Alerts & rewards (badges, confetti), Profile
 - Installable PWA for Android and iPhone, offline app shell, WhatsApp share with a preview card
 
 ## Stack
