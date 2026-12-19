@@ -682,7 +682,7 @@ F.signup = async (fd, form) => {
   if (authRole === 'faculty' && !email.endsWith(FAC_DOMAIN)) return say(`Faculty accounts need an ${FAC_DOMAIN} email.`);
   if (authRole === 'student' && email.endsWith(FAC_DOMAIN)) return say(`${FAC_DOMAIN} emails are for faculty — pick “I'm faculty”.`);
   busy(form, true);
-  const { data, error } = await sb.auth.signUp({ email, password: fd.get('pw'), options: { data: { full_name: fd.get('name').trim() }, emailRedirectTo: location.origin + location.pathname } });
+  const { data, error } = await sb.auth.signUp({ email, password: fd.get('pw'), options: { data: { full_name: fd.get('name').trim(), app: 'reel-rizz' }, emailRedirectTo: location.origin + location.pathname } });
   busy(form, false);
   if (error) return say(error.message);
   if (data.user && !data.user.identities?.length) return say('That email already has an account — sign in instead.');
