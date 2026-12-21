@@ -674,7 +674,14 @@ F.signin = async (fd, form) => {
   busy(form, true);
   const { error } = await sb.auth.signInWithPassword({ email: fd.get('email').trim(), password: fd.get('pw') });
   busy(form, false);
-  if (error) say(/confirm/i.test(error.message) ? 'Please confirm your email first — check your inbox (and spam).' : /invalid/i.test(error.message) ? 'Wrong email or password.' : error.message);
+  if (!error) return;
+  if (/confirm/i.test(error.message)) {
+    say('Please confirm your email first — check your inbox and spam folder.');
+    const m = $('#lg_msg'), email = fd.get('email').trim();
+    const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'btn g sm'; btn.style.marginTop = '8px'; btn.textContent = '✉️ Resend confirmation email';
+    btn.onclick = async () => { btn.disabled = true; const r = await sb.auth.resend({ type: 'signup', email, options: { emailRedirectTo: location.origin + location.pathname } }); r.error ? say(/rate/i.test(r.error.message) ? 'Too many emails right now — try again in a few minutes.' : r.error.message) : say('✉️ Sent again — check inbox and spam.', true); };
+    m.after(btn);
+  } else say(/invalid/i.test(error.message) ? 'Wrong email or password.' : /rate/i.test(error.message) ? 'Too many tries right now — wait a few minutes and try again.' : error.message);
 };
 F.signup = async (fd, form) => {
   const email = fd.get('email').trim().toLowerCase();
@@ -684,7 +691,7 @@ F.signup = async (fd, form) => {
   busy(form, true);
   const { data, error } = await sb.auth.signUp({ email, password: fd.get('pw'), options: { data: { full_name: fd.get('name').trim(), app: 'reel-rizz' }, emailRedirectTo: location.origin + location.pathname } });
   busy(form, false);
-  if (error) return say(error.message);
+  if (error) return say(/rate/i.test(error.message) ? 'Lots of people are signing up right now — please try again in a few minutes.' : error.message);
   if (data.user && !data.user.identities?.length) return say('That email already has an account — sign in instead.');
   authMode = 'in'; showLogin(`✉️ Almost there! We sent a confirmation link to ${email}. Tap it, then sign in here.`);
 };
