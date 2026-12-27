@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kulhad Co. voice assistant</title>
+<meta name="claude:search" content="Voice help assistant for a chai and clay-cup gifting brand: tap the mic, ask a question out loud, and get the answer back as a spoken voice note in a British male voice. It answers only from the brand's customer FAQ and says I don't know to anything else. Warm brown and clay paper-cut style with a glowing mic button and voice-note bubbles, like a voice-message support chat.">
+<meta name="theme-color" content="#3B1F14">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f7f1ec;--surface:#fff;--surface-2:#fbf6f2;--ink:#2a160e;--ink-2:#6b4f42;--ink-3:#9c8478;--line:#eadfd7;--track:#f1e7e0;--brown:#3B1F14;--clay:#C8642B;--clay-soft:#fbe9dd;--warn-soft:#fdf1d6;--good:#2f8f5b;
+--shadow:0 1px 2px rgba(59,31,20,.05),0 16px 36px -22px rgba(59,31,20,.3);--sans:"Geist",system-ui,sans-serif;--serif:"Instrument Serif",Georgia,serif}
+:root[data-theme=dark]{color-scheme:dark;--bg:#1a0f0a;--surface:#24150e;--surface-2:#2c1a12;--ink:#f6ebe4;--ink-2:#d2bcb0;--ink-3:#a58c80;--line:#3d271c;--track:#3a2419;--clay-soft:#3f2416;--warn-soft:#3a2c12}
+*{box-sizing:border-box;min-width:0}html,body{margin:0;overflow-x:clip}
+body{font:16px/1.55 var(--sans);color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--serif);font-weight:400;letter-spacing:-.015em;margin:0}
+button,select{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid var(--clay);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.wrap{max-width:860px;margin:0 auto;padding:12px;display:grid;gap:16px}@media(min-width:700px){.wrap{padding:18px 24px 40px}}
+svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.mut{color:var(--ink-3);font-size:12.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+.hero{position:relative;overflow:hidden;border-radius:28px;color:#fff;background:#f2b98c}
+.hero #scene{position:absolute;inset:0;width:100%;height:100%}
+.hero .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(43,18,8,.15),rgba(43,18,8,.55))}
+.hero .in{position:relative;padding:22px 20px 26px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;min-height:400px;justify-content:flex-end}
+.hero h1{font-size:clamp(34px,6vw,54px);line-height:1;text-shadow:0 2px 30px rgba(30,10,4,.4)}.hero h1 em{color:#ffd9bf}
+.top{position:absolute;top:16px;left:18px;right:18px;display:flex;justify-content:space-between;align-items:center;font-size:12.5px;font-weight:600}
+.top a{color:#fff;text-decoration:none;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3);padding:6px 12px;border-radius:99px;backdrop-filter:blur(10px)}
+.mic{position:relative;width:96px;height:96px;border-radius:50%;background:#fff;color:var(--clay);display:grid;place-items:center;box-shadow:0 18px 40px -14px rgba(0,0,0,.6);transition:transform .2s;margin-top:6px}
+.mic:hover{transform:scale(1.05)}.mic svg{width:38px;height:38px;stroke-width:2.2}
+.mic::before,.mic::after{content:"";position:absolute;inset:0;border-radius:50%;border:3px solid #fff;opacity:0}
+.mic.on{background:var(--clay);color:#fff}.mic.on::before{animation:ring 1.6s ease-out infinite}.mic.on::after{animation:ring 1.6s .5s ease-out infinite}
+.mic.busy{background:var(--brown);color:#fff}
+@keyframes ring{from{opacity:.7;transform:scale(1)}to{opacity:0;transform:scale(1.8)}}
+.status{min-height:24px;font-size:14.5px;font-weight:500;color:rgba(255,255,255,.95);max-width:560px}
+.hint{font-size:12.5px;color:rgba(255,255,255,.8)}
+@keyframes breath{50%{transform:translateY(-5px)}}.breath{animation:breath 8s ease-in-out infinite}
+@keyframes drift{from{transform:translateX(-220px)}to{transform:translateX(1800px)}}.cloud{animation:drift linear infinite}
+@keyframes bob{50%{transform:translateY(-10px) rotate(4deg)}}.bob{animation:bob 4.5s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes steam{0%{opacity:0;transform:translateY(8px)}40%{opacity:.85}100%{opacity:0;transform:translateY(-26px)}}.steam{animation:steam 3s ease-in-out infinite}
+@keyframes rays{to{transform:rotate(360deg)}}.rays{animation:rays 50s linear infinite;transform-box:fill-box;transform-origin:center}
+</style>
+<section class="hero"><svg id="scene" viewBox="0 0 1600 760" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg><div class="shade"></div>
+ <div class="top"><span>☕ Kulhad Co. · voice help</span><a href="./">Prefer typing? →</a></div>
+ <div class="in">
+  <h1>Ask out loud.<br><em>Hear the answer.</em></h1>
+  <button class="mic" id="mic" aria-label="Tap and speak your question"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8"/></svg></button>
+  <div class="status" id="status" aria-live="polite">Tap the mic and ask about prices, clay care, gifting…</div>
+  <div class="hint">Answers come only from the Kulhad Co. customer FAQ</div>
+ </div></section>
+
+<style>
+.card{background:var(--surface);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:16px;animation:rise .5s both}
+@keyframes rise{from{opacity:0;transform:translateY(14px) scale(.985)}}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.vsel{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--ink-2)}
+.vsel select{height:38px;border:1px solid var(--line);border-radius:12px;padding:0 10px;background:var(--surface);max-width:240px;font-size:14px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{height:34px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:var(--surface);font-size:13px;font-weight:500;color:var(--ink-2)}
+.chips button:hover{border-color:var(--clay);color:var(--clay)}
+.notes{display:flex;flex-direction:column;gap:12px;min-height:120px}
+.vn{max-width:min(92%,460px);display:flex;flex-direction:column;gap:6px;animation:rise .35s both}
+.vn.u{align-self:flex-end}.vn.b{align-self:flex-start}
+.pill{display:flex;align-items:center;gap:10px;padding:10px 14px 10px 10px;border-radius:22px}
+.vn.u .pill{background:var(--brown);color:#fff;border-radius:22px 6px 22px 22px}
+.vn.b .pill{background:var(--surface);border:1px solid var(--line);border-radius:6px 22px 22px 22px}
+.vn.b.idk .pill{background:var(--warn-soft);border-color:transparent}
+.play{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;flex-shrink:0}
+.vn.u .play{background:rgba(255,255,255,.18);color:#fff}.vn.b .play{background:var(--clay);color:#fff}
+.play svg{width:16px;height:16px;fill:currentColor;stroke:none}
+.wave{display:flex;align-items:center;gap:2px;height:30px;flex:1}
+.wave i{display:block;width:3px;border-radius:2px;background:currentColor;opacity:.45;transition:opacity .2s}
+.vn.b .wave{color:var(--clay)}
+.vn.playing .wave i{animation:wv .9s ease-in-out infinite;opacity:1}
+@keyframes wv{50%{transform:scaleY(.35)}}
+.dur{font-size:12px;font-variant-numeric:tabular-nums;opacity:.8;flex-shrink:0}
+.tx{font-size:13.5px;color:var(--ink-2);padding:0 6px}
+.vn.u .tx{text-align:right}
+.tx button{font-size:12px;font-weight:600;color:var(--clay);padding:0}
+.tx .src{display:block;font-size:11.5px;font-weight:600;color:var(--clay);margin-top:2px}
+.alt{display:flex;gap:8px}
+.alt input{flex:1;height:46px;border-radius:99px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:0 16px;font:inherit;font-size:16px;outline:none}
+.alt input:focus{border-color:var(--clay)}
+.alt button{height:46px;padding:0 16px;border-radius:99px;background:var(--brown);color:#fff;font-weight:600;font-size:14px}
+.warn{padding:12px 14px;border-radius:16px;background:var(--warn-soft);font-size:13.5px;color:var(--ink)}
+</style>
+<section class="card"><div class="bar">
+  <div class="vsel"><svg class="i" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg><label for="voice">Voice</label><select id="voice"></select></div>
+  <div class="chips" id="chips"></div></div>
+  <p class="warn" id="nosr" hidden></p>
+</section>
+
+<section class="card"><div class="notes" id="notes"></div></section>
+<form class="alt" id="alt"><input id="q" placeholder="No mic? Type your question and hear the answer" autocomplete="off" maxlength="300" aria-label="Type a question"><button>Ask</button></form>
+<p class="mut" style="text-align:center;margin:0">Speech is turned into text by your browser. Kulhad Co. is a fictional brand created for the Be10X workshop.</p>
+</div>
+
+<script>
+{
+const KB = [
+  { id: 'about', sec: 'Company & Story', need: ['who', 'about', 'what is kulhad', 'tell me', 'company', 'brand', 'founded', 'founder', 'aditi', 'started', 'owner', 'when', 'tagline', 'd2c', 'delhi'], also: ['kco', 'you', 'your'],
+    a: 'Kulhad Co. is a direct-to-consumer (D2C) Indian chai and gifting brand, founded in Delhi in 2024 by Aditi. Our tagline is “Pour the platform home.”' },
+  { id: 'story', sec: 'Company & Story', need: ['story', 'why', 'inspiration', 'inspired', 'idea', 'railway', 'station', 'history', 'mission'], also: ['brand', 'kulhad', 'aditi', 'behind'],
+    a: 'Our founder Aditi grew up on railway-station chai served in clay cups. Kulhad Co. brings that familiar pour home, made in partnership with 40 potter families in Khurja, Uttar Pradesh.' },
+  { id: 'compare', sec: 'Company & Story', need: ['compare', 'different', 'difference', 'better', 'unique', 'special', 'competitor', 'other brand', 'vs', 'versus', 'why choose', 'why buy'], also: ['tea', 'brand', 'kulhad'],
+    a: 'We are not a cheap mass-market packaged tea or a Western-style luxury tea start-up. Kulhad Co. focuses on Assam masala blends paired with handmade clay kulhads, with practical gifting tiers.' },
+  { id: 'proof', sec: 'Company & Story', need: ['review', 'rating', 'rated', 'stars', 'trust', 'good', 'proof', 'popular', 'reorder', 'customers say'], also: ['kulhad', 'chai', 'product'],
+    a: 'Kulhad Co. has a 4.8 average rating across 12,000 reviews, a 38% reorder rate within 60 days, and plastic-free packaging.' },
+  { id: 'menu', sec: 'Products & Pricing', need: ['products', 'product', 'sell', 'menu', 'range', 'catalogue', 'catalog', 'offer', 'items', 'price list', 'prices', 'what do you have'], also: ['price', 'cost', 'kulhad'],
+    list: true, a: 'Here’s our range:\n• Assam Masala Chai Blends: ₹349–₹599, everyday stovetop blends\n• Handmade Clay Kulhad Sets: ₹499 for a set of 4\n• Gift Boxes: ₹699–₹2,499, for personal and office gifting\n• Monthly Subscription: recurring blend refills for regular drinkers' },
+  { id: 'chai', sec: 'Products & Pricing', need: ['chai', 'tea', 'blend', 'masala', 'assam', 'patti'], also: ['price', 'cost', 'how much', 'kitna', 'kitne', 'rate', 'buy', 'stovetop', 'make'],
+    a: 'Our Assam Masala Chai Blends cost ₹349–₹599. They are everyday stovetop masala blends made for regular pantry top-ups.' },
+  { id: 'kulhad', sec: 'Products & Pricing', need: ['kulhad set', 'set', 'cup', 'cups', 'kulhads', 'clay', 'terracotta', 'mitti', 'vessel', 'kullad', 'kulhar'], also: ['price', 'cost', 'how much', 'kitna', 'kitne', 'rate', 'buy', 'kulhad'],
+    a: 'Our Handmade Clay Kulhad Set is ₹499 for a set of 4. The terracotta cups are crafted with 40 potter families in Khurja, Uttar Pradesh.' },
+  { id: 'gift', sec: 'Products & Pricing', need: ['gift', 'gifts', 'gifting', 'hamper', 'present', 'box', 'boxes', 'diwali', 'occasion', 'birthday', 'wedding'], also: ['price', 'cost', 'how much', 'kitna', 'kitne'],
+    a: 'Our Gift Boxes range from ₹699 to ₹2,499. They combine kulhads and tea, and suit personal occasions as well as corporate and office gifting.' },
+  { id: 'sub', sec: 'Subscriptions', need: ['subscription', 'subscribe', 'monthly', 'refill', 'recurring', 'pause', 'skip', 'cancel', 'every month', 'plan'], also: ['how', 'work', 'policy', 'delivery'],
+    a: 'The Monthly Subscription is for regular drinkers and covers recurring refills of our blends. Our FAQ doesn’t list the exact pause, skip, cancellation or delivery-window rules, so please check with Kulhad Co. support before you subscribe.' },
+  { id: 'made', sec: 'Sourcing', need: ['where', 'made', 'make', 'source', 'sourced', 'origin', 'potter', 'potters', 'khurja', 'handmade', 'artisan', 'who makes'], also: ['kulhad', 'kulhads', 'cup', 'clay'],
+    a: 'Our kulhads are handmade in Khurja, Uttar Pradesh, in partnership with 40 potter families.' },
+  { id: 'care', sec: 'Clay Care', need: ['care', 'clean', 'cleaning', 'wash', 'washing', 'dishwasher', 'soap', 'season', 'seasoning', 'first use', 'maintain', 'microwave', 'reuse', 'handle'], also: ['kulhad', 'clay', 'cup'],
+    a: 'Rinse and season new kulhads before first use, and avoid harsh soap residue. The FAQ doesn’t give exact dishwasher or kiln tolerances, so check the product insert or ask support for dishwashing guidance.' },
+  { id: 'pack', sec: 'Packaging', need: ['plastic', 'packaging', 'package', 'packed', 'eco', 'sustainable', 'environment', 'green', 'compostable', 'recyclable'], also: ['free', 'kulhad'],
+    a: 'Yes, our packaging is plastic-free. That’s one of our core promises. The FAQ doesn’t list exact material specs (such as kraft paper weight or compostability certificates).' },
+  { id: 'buy', sec: 'Where to Buy', need: ['buy', 'purchase', 'order', 'where', 'available', 'shop', 'store', 'amazon', 'instagram', 'website', 'online', 'blinkit', 'zepto', 'instamart', 'swiggy', 'quick commerce', 'quick', 'get it', 'channels'], also: ['kulhad', 'chai', 'gift', 'product'],
+    a: 'You can buy Kulhad Co. on our official Shopify website, on Instagram (85k followers), on Amazon, and through quick-commerce apps in 3 cities. The FAQ doesn’t name the quick-commerce apps or cities.' },
+  { id: 'bulk', sec: 'Gifting', need: ['bulk', 'corporate', 'office', 'company order', 'hr', 'employees', 'wholesale', 'large order', 'moq', 'gst', 'invoice', 'custom branding', 'logo', 'team'], also: ['gift', 'order'],
+    a: 'Yes, offices and HR teams are a core audience for our ₹699–₹2,499 gift boxes. The FAQ doesn’t specify minimum order quantities, GST invoicing or custom-branding timelines, so please confirm those with our sales and support team.' },
+  { id: 'returns', sec: 'Policies', need: ['return', 'returns', 'refund', 'replace', 'replacement', 'broken', 'break', 'breakage', 'damaged', 'damage', 'cracked', 'exchange'], also: ['kulhad', 'order'],
+    a: 'Clay kulhads are fragile and handmade, so please ask support about transit-breakage replacement terms before placing a large order. The FAQ doesn’t list the exact return and replacement policy.' },
+  { id: 'allergen', sec: 'Policies', need: ['allergen', 'allergens', 'allergy', 'allergic', 'ingredient', 'ingredients', 'gluten', 'nut', 'nuts', 'dairy', 'sugar', 'caffeine', 'contains', 'safe to drink', 'spices'], also: ['chai', 'tea', 'blend'],
+    a: 'Our blends use whole spices and Assam tea. Please check the ingredient and allergen label on the pack before drinking; the FAQ doesn’t list allergens.' },
+  { id: 'fake', sec: 'Disclosures', need: ['real', 'fictional', 'fake', 'genuine', 'workshop', 'be10x', 'demo'], also: ['kulhad', 'brand', 'company'],
+    a: 'Kulhad Co. and all the figures in this FAQ are fictional, created for the Be10X workshop.' },
+];
+const DOMAIN = /blinkit|zepto|instamart|swiggy|quick|kulhad|kullad|kulhar|chai|tea|clay|cup|gift|hamper|box|blend|masala|assam|subscri|refill|order|buy|purchase|shop|deliver|price|cost|rupee|₹|aditi|khurja|potter|packag|plastic|return|refund|replace|broke|damag|allerg|ingredient|bulk|corporate|office|review|rating|brand|company|product|founded|founder|amazon|instagram|website|care|clean|wash|season|dishwasher|soap|store|you|your|kitna|kitne|real|fictional|workshop/;
+const STOP = new Set('a an the is are am do does did i me my we our to of for in on at and or it its this that be can could would should will with what how much many which there any please tell about'.split(' '));
+const norm = (s) => ' ' + s.toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9₹\s]/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
+const has = (q, w) => q.includes(' ' + w + ' ') || (w.length > 4 && q.includes(' ' + w)) ;
+
+function answer(raw) {
+  const q = norm(raw).replace(/ kulhad (co|company) /g, ' kco '), t = norm(raw).trim();
+  if (!t) return null;
+  if (/^(hi|hello|hey|hii+|namaste|good (morning|evening|afternoon)|yo)( there)?( chotu)?$/.test(t)) return { a: 'Namaste! ☕ I can help with Kulhad Co. products, prices, clay care, packaging, where to buy, gifting, subscriptions, returns and allergens. What would you like to know?' };
+  if (/^(thanks|thank you|thx|ty|ok thanks|great thanks|shukriya|dhanyavaad)/.test(t)) return { a: 'You’re welcome! Enjoy your chai ☕' };
+  if (/^(how are you|how r u|whats up|sup)$/.test(t)) return { a: 'Brewing nicely, thanks! ☕ What would you like to know about Kulhad Co.?' };
+  if (!DOMAIN.test(q)) return { idk: true };
+  const scored = KB.map((e) => {
+    const n = e.need.filter((w) => has(q, w)).length, a = e.also.filter((w) => has(q, w)).length;
+    return { e, n, s: n * 3 + a };
+  }).filter((x) => x.n > 0).sort((x, y) => y.s - x.s);
+  // price questions with no product named → the full range
+  if (/ (price|prices|cost|costs|how much|kitna|kitne|rate|rates) /.test(q) && !/ (bitcoin|gold|petrol|stock|share|dollar) /.test(q) && !scored.some((x) => ['chai', 'kulhad', 'gift', 'sub', 'bulk'].includes(x.e.id))) return { e: KB.find((k) => k.id === (has(q, 'kulhad') ? 'kulhad' : 'menu')) };
+  const priceQ = / (price|prices|cost|costs|how much|kitna|kitne|rate|rates|buy) /.test(q);
+  if (!scored.length) return priceQ && has(q, 'kulhad') ? { e: KB.find((k) => k.id === 'kulhad') } : { idk: true };
+  const PROD = ['chai', 'kulhad', 'gift', 'sub'];
+  if (/ and | or |,/.test(q)) { const many = scored.filter((x) => PROD.includes(x.e.id)); if (many.length > 1) return { es: many.slice(0, 3).map((x) => x.e) }; }
+  if (scored.some((x) => x.e.id === 'bulk') && scored[0].e.id === 'gift') return { es: [KB.find((k) => k.id === 'bulk')] };
+  return { es: [scored[0].e] };
+}
+
+
+const $ = (s) => document.querySelector(s);
+const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const IDK = 'I don’t know. I can only answer questions about Kulhad Co. from our customer FAQ, like prices, clay care, packaging, where to buy, gifting, subscriptions, returns and allergens.';
+const status = (t) => ($('#status').textContent = t);
+
+/* ── voice: pick a British male voice from what this device has ── */
+const MALE = [/ryan.*natural/i, /thomas.*natural/i, /alfie|elliot|oliver|ethan|noah.*natural/i, /google uk english male/i, /daniel/i, /arthur/i, /oliver/i, /george/i, /ryan/i, /thomas/i, /male/i];
+const FEMALE = /female|sonia|libby|hazel|susan|kate|serena|martha|maisie|bella|abbi|hollie|olivia|mia|stephanie|fiona|moira|karen|tessa|samantha|victoria/i;
+let voices = [], voice = null;
+function loadVoices() {
+  const all = speechSynthesis.getVoices();
+  const gb = all.filter((v) => /en[-_]GB/i.test(v.lang));
+  const pick = gb.filter((v) => !FEMALE.test(v.name));
+  voices = [...pick, ...gb.filter((v) => !pick.includes(v))];
+  let best = null; for (const re of MALE) { best = pick.find((v) => re.test(v.name)); if (best) break; }
+  const saved = (() => { try { return localStorage.getItem('kc_voice'); } catch { return null; } })();
+  voice = voices.find((v) => v.name === saved) || best || pick[0] || gb[0] || all.find((v) => /^en/i.test(v.lang)) || null;
+  $('#voice').innerHTML = voices.length ? voices.map((v) => `<option ${v === voice ? 'selected' : ''}>${esc(v.name)}</option>`).join('') : `<option>${voice ? esc(voice.name) : 'Default voice'}</option>`;
+}
+if ('speechSynthesis' in window) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
+$('#voice').addEventListener('change', (e) => { voice = voices.find((v) => v.name === e.target.value) || voice; try { localStorage.setItem('kc_voice', voice.name); } catch {} });
+
+/* text the voice reads: rupees, ranges and shorthand spelled out */
+const spoken = (t) => t.replace(/•\s*/g, '').replace(/₹([\d,]+)\s*[–-]\s*₹([\d,]+)/g, '$1 to $2 rupees').replace(/₹([\d,]+)/g, '$1 rupees')
+  .replace(/\bD2C\b/g, 'direct to consumer').replace(/\b(\d+)k\b/g, '$1 thousand').replace(/\bUP\b/g, 'U P').replace(/:\n/g, '. ').replace(/\n/g, '. ').replace(/[☕“”]/g, '');
+
+/* ── voice notes ─────────────────────────────────────────────────── */
+let current = null;
+const wave = (n, seed) => Array.from({ length: n }, (_, i) => `<i style="height:${6 + Math.round(Math.abs(Math.sin(i * 1.7 + seed)) * 20)}px;animation-delay:${(i % 6) * 0.08}s"></i>`).join('');
+const PLAY = '<svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg>', PAUSE = '<svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>';
+const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
+function stopAll() { speechSynthesis.cancel(); document.querySelectorAll('audio').forEach((a) => a.pause()); document.querySelectorAll('.vn.playing').forEach((n) => { n.classList.remove('playing'); n.querySelector('.play').innerHTML = PLAY; }); current = null; }
+function botNote(text, html, idk, auto = true) {
+  const say = spoken(text), secs = Math.max(2, say.split(/\s+/).length / 2.6);
+  const n = document.createElement('div'); n.className = 'vn b' + (idk ? ' idk' : '');
+  n.innerHTML = `<div class="pill"><button class="play" aria-label="Play answer">${PLAY}</button><span class="wave">${wave(34, text.length)}</span><span class="dur">${mmss(secs)}</span></div><div class="tx"><button type="button">Show text</button><span hidden>${html}</span></div>`;
+  const btn = n.querySelector('.play');
+  const play = () => {
+    if (current === n) return stopAll();
+    stopAll(); if (!('speechSynthesis' in window)) return status('This browser can’t speak. Read the text below the note.');
+    const u = new SpeechSynthesisUtterance(say); if (voice) { u.voice = voice; u.lang = voice.lang; } else u.lang = 'en-GB';
+    u.rate = 0.97; u.pitch = 0.92;
+    u.onstart = () => { current = n; n.classList.add('playing'); btn.innerHTML = PAUSE; };
+    u.onend = u.onerror = () => { if (current === n) { n.classList.remove('playing'); btn.innerHTML = PLAY; current = null; } };
+    speechSynthesis.speak(u);
+  };
+  btn.addEventListener('click', play);
+  n.querySelector('.tx button').addEventListener('click', (e) => { const s = e.target.nextElementSibling; s.hidden = !s.hidden; e.target.textContent = s.hidden ? 'Show text' : 'Hide text'; });
+  $('#notes').appendChild(n); if (auto) { n.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); play(); }
+}
+function userNote(text, blob, secs) {
+  const n = document.createElement('div'); n.className = 'vn u';
+  const url = blob ? URL.createObjectURL(blob) : null;
+  n.innerHTML = `<div class="pill">${url ? `<button class="play" aria-label="Play your question">${PLAY}</button>` : ''}<span class="wave">${wave(26, text.length + 3)}</span><span class="dur">${mmss(secs || Math.max(1, text.split(' ').length / 2.5))}</span></div><div class="tx">“${esc(text)}”</div>`;
+  if (url) {
+    const a = new Audio(url), b = n.querySelector('.play');
+    b.addEventListener('click', () => { if (current === n) return stopAll(); stopAll(); current = n; n.classList.add('playing'); b.innerHTML = PAUSE; a.currentTime = 0; a.play().catch(() => stopAll()); });
+    a.onended = () => { n.classList.remove('playing'); b.innerHTML = PLAY; current = null; };
+  }
+  $('#notes').appendChild(n);
+}
+function reply(q) {
+  const r = answer(q);
+  if (!r || r.idk) return botNote(IDK, esc(IDK), true);
+  if (r.a) return botNote(r.a, esc(r.a));
+  const es = r.es || [r.e];
+  botNote(es.map((e) => e.a).join('\n'), es.map((e) => `${esc(e.a).replace(/\n/g, '<br>')}<span class="src">From the FAQ · ${esc(e.sec)}</span>`).join('<br>'));
+}
+function ask(q, blob, secs) { q = q.trim(); if (!q) return; userNote(q, blob, secs); status('Finding the answer…'); setTimeout(() => { reply(q); status('Tap the mic to ask another question'); }, 500); }
+
+/* ── speech to text + recording the question as a voice note ────── */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null, listening = false, media = null, chunks = [], t0 = 0, heard = '';
+if (!SR) { const w = $('#nosr'); w.hidden = false; w.textContent = 'Voice input needs Chrome, Edge or Safari. In this browser you can type below and still hear the answer.'; }
+async function startMedia() {
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    media = new MediaRecorder(stream); chunks = []; media.ondataavailable = (e) => e.data.size && chunks.push(e.data);
+    media.onstop = () => stream.getTracks().forEach((t) => t.stop()); media.start();
+  } catch { media = null; }
+}
+function stopMedia() { return new Promise((res) => { if (!media || media.state === 'inactive') return res(null); media.addEventListener('stop', () => res(new Blob(chunks, { type: media.mimeType || 'audio/webm' })), { once: true }); media.stop(); }); }
+async function listen() {
+  if (!SR) return $('#q').focus();
+  if (listening) { rec && rec.stop(); return; }
+  stopAll(); heard = '';
+  rec = new SR(); rec.lang = 'en-IN'; rec.interimResults = true; rec.maxAlternatives = 1; rec.continuous = false;
+  rec.onstart = () => { listening = true; t0 = Date.now(); $('#mic').classList.add('on'); status('Listening… speak now'); };
+  rec.onresult = (e) => { heard = Array.from(e.results).map((r) => r[0].transcript).join(' '); status('“' + heard + '”'); };
+  rec.onerror = (e) => { status(e.error === 'not-allowed' || e.error === 'service-not-allowed' ? 'Microphone is blocked. Allow mic access in your browser and try again.' : e.error === 'no-speech' ? 'I didn’t hear anything. Tap the mic and try again.' : 'Couldn’t hear that clearly. Try again or type below.'); };
+  rec.onend = async () => {
+    listening = false; $('#mic').classList.remove('on');
+    const blob = await stopMedia(), secs = (Date.now() - t0) / 1000;
+    if (heard.trim()) ask(heard, blob, secs);
+  };
+  await startMedia();
+  try { rec.start(); } catch { status('Couldn’t start the mic. Try again.'); }
+}
+$('#mic').addEventListener('click', listen);
+$('#alt').addEventListener('submit', (e) => { e.preventDefault(); const v = $('#q').value; $('#q').value = ''; ask(v); });
+const QUICK = ['How much is a kulhad set?', 'How do I clean a kulhad?', 'Where can I buy?', 'Do you do office gifting?'];
+$('#chips').innerHTML = QUICK.map((q) => `<button type="button">${esc(q)}</button>`).join('');
+$('#chips').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) ask(b.textContent); });
+
+/* greeting note: tap play to hear it (browsers block sound until you interact) */
+const hello = 'Hello, I’m the Kulhad Co. voice assistant. Tap the mic and ask me anything about our chai, kulhads, gift boxes or policies.';
+botNote(hello, esc(hello), false, false);
+
+/* paper scene */
+(function scene() {
+  const W = 1600, H = 760, rnd = (i) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+  const ridge = (base, amp, seed, steps) => { const p = Array.from({ length: steps + 1 }, (_, i) => [(W / steps) * i, base - amp * (0.3 + 0.7 * rnd(seed + i))]); let d = `M-40 ${base + 600} L-40 ${p[0][1]} L0 ${p[0][1]}`; for (let i = 0; i < steps; i++) { const [x0, y0] = p[i], [x1, y1] = p[i + 1], m = (x0 + x1) / 2; d += ` C ${m} ${y0}, ${m} ${y1}, ${x1} ${y1}`; } return d + ` L${W + 40} ${p[steps][1]} L${W + 40} ${base + 600} Z`; };
+  const kulhad = (x, y, s, dl) => `<g transform="translate(${x} ${y}) scale(${s})"><g class="bob" style="animation-delay:${dl}s"><g filter="url(#lift)"><path d="M-34 -40 L34 -40 L26 34 Q0 44 -26 34 Z" fill="#b5532a"/><ellipse cx="0" cy="-40" rx="34" ry="9" fill="#8e3d1c"/><ellipse cx="0" cy="-39" rx="28" ry="6" fill="#e9c9a4"/><path d="M-30 -18 Q0 -10 30 -18" stroke="#d9773f" stroke-width="3" fill="none"/></g>${[0, 1, 2].map((k) => `<path class="steam" style="animation-delay:${dl + k * 0.9}s" d="M${-12 + k * 12} -52 q -8 -12 0 -24 q 8 -12 0 -24" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none" opacity=".8"/>`).join('')}</g></g>`;
+  const cloud = (y, s, dur, del) => `<g class="cloud" style="animation-duration:${dur}s;animation-delay:${del}s"><g transform="translate(0 ${y}) scale(${s})" filter="url(#lift)"><path d="M-80 30 C -80 12, -60 4, -44 10 C -38 -12, -4 -20, 12 -4 C 24 -16, 52 -12, 56 8 C 74 6, 86 18, 84 30 Z" fill="#fff6ef"/></g></g>`;
+  const hills = ['#f0b07e', '#e08a52', '#C8642B', '#8a3f1c', '#3B1F14'];
+  document.getElementById('scene').innerHTML = `<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6a46c"/><stop offset="1" stop-color="#ffe3c8"/></linearGradient><filter id="paper" x="-10%" y="-30%" width="120%" height="160%"><feDropShadow dx="0" dy="-6" stdDeviation="6" flood-color="#2a1208" flood-opacity=".32"/></filter><filter id="lift" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="0" dy="5" stdDeviation="6" flood-color="#2a1208" flood-opacity=".25"/></filter><radialGradient id="glow"><stop offset="0" stop-color="#fff1c9" stop-opacity=".9"/><stop offset="1" stop-color="#fff1c9" stop-opacity="0"/></radialGradient></defs>
+  <rect width="${W}" height="${H}" fill="url(#sky)"/><g transform="translate(${W * 0.5} ${H * 0.36})"><circle r="170" fill="url(#glow)" opacity=".7"/><g class="rays">${Array.from({ length: 14 }, (_, i) => `<path d="M-6 -72 L0 -94 L6 -72 Z" fill="#fff1c9" transform="rotate(${i * 360 / 14})"/>`).join('')}</g><circle r="62" fill="#fff1c9" filter="url(#lift)"/><circle r="48" fill="#ffd27f" filter="url(#lift)"/><circle r="34" fill="#ffb14a" filter="url(#lift)"/></g>
+  ${cloud(H * 0.18, 1.2, 140, -30)}${cloud(H * 0.32, 0.8, 100, -70)}
+  ${[[0.6, 0.2, 3, 5], [0.7, 0.16, 11, 6], [0.79, 0.13, 19, 5], [0.88, 0.1, 29, 6], [0.97, 0.07, 41, 4]].map(([b, a, s, st], i) => `<g class="breath" style="animation-duration:${7 + i * 1.7}s;animation-delay:${-i * 1.3}s"><path d="${ridge(H * b, H * a, s, st)}" fill="${hills[i]}" filter="url(#paper)"/></g>`).join('')}${kulhad(W * 0.16, H * 0.66, 1.3, 0)}${kulhad(W * 0.84, H * 0.66, 1.4, -1.6)}${kulhad(W * 0.93, H * 0.58, 0.9, -2.8)}`;
+})();
+}
+</script>
+</body>
+</html>
